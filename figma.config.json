@@ -1,0 +1,9 @@
+{
+  "codeConnect": {
+    "include": [
+      "figma/*.figma.ts"
+    ],
+    "label": "Compose",
+    "language": "kotlin"
+  }
+}

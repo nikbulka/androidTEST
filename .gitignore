@@ -1,0 +1,11 @@
+.env.local
+/figma/node_modules/
+.env
+.env.*
+/.gradle/
+/.idea/
+**/build/
+/local.properties
+*.iml
+.DS_Store
+**/__pycache__/

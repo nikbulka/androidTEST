@@ -1,0 +1,78 @@
+{
+  "source": "https://www.figma.com/design/eI7uu7zKCnNvbbaxYoDJRx/Current-process?node-id=30-54194",
+  "capturedAt": "2026-12-09",
+  "typography": {
+    "displaySmallEmphasized": {
+      "fontFamily": "Roboto",
+      "fontSize": 36,
+      "lineHeight": 39,
+      "fontWeight": 600,
+      "letterSpacing": 0
+    },
+    "titleLarge": {
+      "fontFamily": "Roboto",
+      "fontSize": 20,
+      "lineHeight": 26,
+      "fontWeight": 400,
+      "letterSpacing": 0
+    },
+    "titleLargeEmphasized": {
+      "fontFamily": "Roboto",
+      "fontSize": 22,
+      "lineHeight": 28,
+      "fontWeight": 500,
+      "letterSpacing": 0
+    },
+    "bodyLarge": {
+      "fontFamily": "Roboto",
+      "fontSize": 16,
+      "lineHeight": 24,
+      "fontWeight": 400,
+      "letterSpacing": 0
+    },
+    "bodyMedium": {
+      "fontFamily": "Roboto",
+      "fontSize": 14,
+      "lineHeight": 20,
+      "fontWeight": 400,
+      "letterSpacing": 0.25
+    },
+    "bodySmallEmphasized": {
+      "fontFamily": "Roboto",
+      "fontSize": 12,
+      "lineHeight": 16,
+      "fontWeight": 500,
+      "letterSpacing": 0.4
+    },
+    "labelLarge": {
+      "fontFamily": "Roboto",
+      "fontSize": 14,
+      "lineHeight": 20,
+      "fontWeight": 500,
+      "letterSpacing": 0.1
+    },
+    "labelMedium": {
+      "fontFamily": "Roboto",
+      "fontSize": 12,
+      "lineHeight": 16,
+      "fontWeight": 500,
+      "letterSpacing": 0.5
+    },
+    "labelSmall": {
+      "fontFamily": "Roboto",
+      "fontSize": 11,
+      "lineHeight": 16,
+      "fontWeight": 500,
+      "letterSpacing": 0.5
+    }
+  },
+  "shape": {
+    "cardCornerRadius": 12,
+    "chipCornerRadius": 8
+  },
+  "notes": [
+    "Color palettes come unchanged from Semantic Colors.zip.",
+    "The frame resolves On Surface Variant to #5E5E5E in some places; the complete Light export contains #767676. Preserve the export until the library discrepancy is resolved.",
+    "body/large has letterSpacing 0 in the resolved text style, while its raw tracking variable is 0.5. Use the resolved text style."
+  ]
+}

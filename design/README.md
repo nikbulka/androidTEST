@@ -1,0 +1,73 @@
+# Токены дизайна
+
+Источник цветов — экспорт Semantic Colors из Figma.
+Исходные JSON без изменений сохранены в `design/tokens/Light.tokens.json` и
+`design/tokens/Dark.tokens.json`: по 239 цветов на режим, включая Schemes,
+Charts, State Layers и Add-ons. Значения alpha преобразуются в ARGB вместе с RGB.
+
+Типографика первого экрана и радиус карточки считаны из
+[Figma — Android Compact - 1140](https://www.figma.com/design/eI7uu7zKCnNvbbaxYoDJRx/Current-process?node-id=30-54194)
+9 декабря 2026 года и сохранены в `tokens/first-screen.tokens.json`.
+Зафиксированы только девять использованных текстовых стилей. Остальные роли
+Material 3 пока используют стандартные стили библиотеки.
+
+## Обновление
+
+Заменить JSON актуальным экспортом Figma и выполнить из корня проекта:
+
+```sh
+python3 tools/generate_design_tokens.py
+python3 tools/generate_design_tokens.py --check
+```
+
+Первая команда обновляет Kotlin, вторая проверяет, что исходники соответствуют
+экспорту. Дополнительные Python-пакеты не нужны. Сгенерированные файлы в
+`app/src/main/java/com/example/androidai/ui/theme` не редактировать вручную.
+
+## Использование
+
+```kotlin
+AndroidAiTheme {
+    // Стандартные роли Material 3:
+    val primary = MaterialTheme.colorScheme.primary
+
+    // Дополнительные семантические роли:
+    val chartBlue = AppTheme.colors.charts.blue
+    val alert = AppTheme.colors.schemes.alert.alert
+    val hoverOverlay = AppTheme.colors.stateLayers.primary.opacity08
+    val title = AppTheme.typography.titleLargeEmphasized
+    val cardShape = AppTheme.shapes.card
+}
+```
+
+Тема по умолчанию следует системному светлому/тёмному режиму. Для превью можно
+передать `darkTheme = false` или `true`. Динамические цвета Android не заменяют
+брендовую палитру. Примеры обеих тем находятся в `ThemePreview.kt`.
+
+## Расхождения источников
+
+- В полном Light-экспорте `Schemes/Surface/On Surface Variant` = `#767676`,
+  на части текущего экрана Figma возвращает `#5E5E5E`. Базовая палитра сохраняет
+  экспорт; при реализации экрана нужно сверить библиотеку и локальные значения.
+- Для `body/large` разрешённый текстовый стиль задаёт tracking 0, хотя отдельная
+  переменная tracking равна 0.5. Использован разрешённый стиль.
+
+## Компоненты и Code Connect
+
+Создан AppChip (Assistive, Filter и Input). Радиус 8 dp взят из
+[Figma Chips](https://www.figma.com/design/5HW8rx9QIgAseR8ayXZcN7/Android-Ui-Kit?node-id=60305-14358)
+и сохранён как `chipCornerRadius`; генератор создаёт `AppShapes.chip`.
+
+Связь Chips → AppChip опубликована через Code Connect CLI с меткой Compose.
+Исходники размещаются в [nikbulka/androidTEST](https://github.com/nikbulka/androidTEST).
+Инструкция обновления связи — в корневом README.
+
+Иконки для leading/trailing слотов будут добавлены по экспорту пользователя.
+До создания их Compose-связей шаблон пропускает несвязанные иконки.
+Оригинальный SVG галочки Filter сохранён в `design/assets/chip_selected_check.svg`;
+VectorDrawable сохраняет его геометрию.
+
+Остальной план первого экрана: AppCard, AppIconButton, AppListItem,
+AppBottomNavigation. Полный UI Kit переносить не нужно.
+
+[Android UI Kit](https://www.figma.com/design/5HW8rx9QIgAseR8ayXZcN7/Android-Ui-Kit?node-id=55879-3580)

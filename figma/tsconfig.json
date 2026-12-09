@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "types": [
+      "@figma/code-connect/figma-types"
+    ],
+    "strict": true,
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": [
+    "*.figma.ts"
+  ]
+}
