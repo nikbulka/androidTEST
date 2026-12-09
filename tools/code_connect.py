@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parse, validate or publish only AppChip. Credentials stay in the local environment."""
+"""Parse, validate or publish AppChip and its two icon mappings. Credentials stay local."""
 import argparse
 import json
 import os
@@ -52,6 +52,8 @@ def main():
         "parse" if args.action == "parse" else "publish",
         "--config", str(ROOT / "figma.config.json"),
         "--file", str(ROOT / "figma/AppChip.figma.ts"),
+        str(ROOT / "figma/CalendarMonthIcon.figma.ts"),
+        str(ROOT / "figma/ArrowDropDownIcon.figma.ts"),
         "--skip-update-check",
     ]
     if args.action == "check":

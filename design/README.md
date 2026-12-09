@@ -62,8 +62,9 @@ AndroidAiTheme {
 Исходники размещаются в [nikbulka/androidTEST](https://github.com/nikbulka/androidTEST).
 Инструкция обновления связи — в корневом README.
 
-Иконки для leading/trailing слотов будут добавлены по экспорту пользователя.
-До создания их Compose-связей шаблон пропускает несвязанные иконки.
+Экспорт `design/ic_test` импортирован: 61 иконка доступна через AppIconName.
+CalendarMonth и ArrowDropDown подключены к Code Connect для вложенных слотов Chips.
+Несвязанные иконки шаблон пропускает до создания соответствующего Compose-шаблона.
 Оригинальный SVG галочки Filter сохранён в `design/assets/chip_selected_check.svg`;
 VectorDrawable сохраняет его геометрию.
 

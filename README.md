@@ -8,7 +8,8 @@ Android-проект с компонентами Jetpack Compose и темой �
   слоты leading/trailing icons, стандартные взаимодействия Material 3.
 - Светлая и тёмная темы: по 239 семантических цветов, 9 текстовых стилей.
 - Превью компонентов: `AppChipLightPreview` и `AppChipDarkPreview`.
-- Шаблон Code Connect для Chips с меткой **Compose**.
+- 61 иконка из SVG-экспорта, типизированные `AppIcon` / `AppIconName` и галерея превью.
+- Code Connect для Chips, CalendarMonth и ArrowDropDown с меткой **Compose**.
 
 [AppChip.kt](app/src/main/java/com/example/androidai/ui/components/AppChip.kt) ·
 [Превью](app/src/main/java/com/example/androidai/ui/components/AppChipPreview.kt) ·
@@ -64,15 +65,38 @@ python3 tools/code_connect.py publish
 закреплённым Node 22 и читает `FIGMA_ACCESS_TOKEN` из локального `.env.local`.
 Токен нужен только для запросов к Figma; для сборки приложения он не требуется.
 
-Пока иконки не подключены к Compose через Code Connect, шаблон не включает их
-в сгенерированный пример. Слоты в API компонента работают; экспорт нужных иконок
-и их соответствия будут добавлены отдельно. Галочка выбранного Filter уже
-сохранена в проекте из исходного SVG Figma.
+Вложенные иконки Chips (`calendar_month` и `arrow_drop_down`) связаны с
+`AppIcon`. Остальные иконки доступны в Compose; отдельные Figma-связи для них
+добавляются по мере использования. Галочка выбранного Filter сохранена отдельно
+из исходного SVG Figma.
+
+## Иконки
+
+```kotlin
+AppIcon(AppIconName.CalendarMonth, contentDescription = null)
+AppChip(
+    label = "Дата",
+    onClick = { /* Выбрать дату */ },
+    leadingIcon = { AppIcon(AppIconName.CalendarMonth, contentDescription = null) },
+    trailingIcon = { AppIcon(AppIconName.ArrowDropDown, contentDescription = null) },
+)
+```
+
+Экспорт хранится в `design/ic_test`. Генератор переносит исходные пути SVG в
+VectorDrawable без изменения геометрии и создаёт `AppIconName`. Цвет иконки
+по умолчанию берётся из `LocalContentColor`; размер — 24 dp, в чипах — 18 dp.
+`Header.svg` является шапкой библиотеки и не входит в набор иконок.
+
+```sh
+python3 tools/generate_icons.py
+python3 tools/generate_icons.py --check
+```
 
 ## Проверки
 
 ```sh
 python3 tools/generate_design_tokens.py --check
+python3 tools/generate_icons.py --check
 node figma/node_modules/typescript/bin/tsc --project figma/tsconfig.json
 ./gradlew :app:assembleDebug
 ```

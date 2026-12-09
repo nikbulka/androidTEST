@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from design/ic_test/arrow_left.svg; original geometry preserved. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+  <path android:fillColor="#313131" android:pathData="M13.15 16.15L9.525 12.525C9.44167 12.4417 9.38334 12.3583 9.35 12.275C9.31667 12.1917 9.3 12.1 9.3 12C9.3 11.9 9.31667 11.8083 9.35 11.725C9.38334 11.6417 9.44167 11.5583 9.525 11.475L13.15 7.85001C13.2 7.80001 13.2542 7.76251 13.3125 7.73751C13.3708 7.71251 13.4333 7.70001 13.5 7.70001C13.6333 7.70001 13.75 7.74585 13.85 7.83751C13.95 7.92918 14 8.05001 14 8.20001V15.8C14 15.95 13.95 16.0708 13.85 16.1625C13.75 16.2542 13.6333 16.3 13.5 16.3C13.4667 16.3 13.35 16.25 13.15 16.15Z" />
+</vector>
