@@ -105,6 +105,12 @@ Add / Refresh / Notifications связаны через Code Connect; AccountCir
 Group 1 (30:54210) в Current-process — группа эллипсов и текста;
 создание отдельного компонента кольца в Figma отложено.
 
+main_shield (60858:5218) связан с AppMainShield. Варианты ok/warning/error
+соответствуют enum Ok/Warning/Error. Исходные прозрачные PNG 248×276 хранятся
+в assets/main_shield, Android-копии — в drawable-nodpi. Прогрессивное размытие
+и знак Dr.Web сохранены в экспорте, без зависимости от версии Android.
+Обновление ресурсов: python3 tools/export_main_shield.py (локальный токен).
+
 Остальной план первого экрана: сборка экрана с шапкой и историями.
 Полный UI Kit переносить не нужно.
 

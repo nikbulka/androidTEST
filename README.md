@@ -4,6 +4,7 @@ Android-проект с компонентами Jetpack Compose и темой �
 
 ## Готово
 
+- `AppMainShield`: оригинальная иллюстрация защиты, состояния Ok/Warning/Error и Code Connect.
 - `AppDonutChart` / `AppStatisticsChart`: кольцевая диаграмма с данными, итогом, доступным описанием и интерактивной легендой.
 - `AppButton` / `AppTextButton` / `AppIconButton`: стили Material 3, пять размеров, слоты иконок и доступные подписи.
 - `AppBottomNavigation` / `AppBottomNavigationItem`: вкладки Material 3, выбор, подписи, disabled и системные отступы.
@@ -183,6 +184,44 @@ Refresh, Notifications и AccountCircle. Подпись и видимость с
 экземпляра. Необычный Size=Enabled у Button сопоставлен Large; у 25 вариантов
 Outlined Icon button перепутанные Size/Width нормализуются в размер и Wide.
 Нативные focus/hover/press заменяют статические состояния макета.
+
+## Щит главного экрана
+
+`AppMainShield` связан с опубликованным
+[main_shield](https://www.figma.com/design/5HW8rx9QIgAseR8ayXZcN7/Android-Ui-Kit?node-id=60858-5218).
+Figma Property 1 = ok / warning / error соответствует AppMainShieldState.Ok /
+Warning / Error. Компонент показывает графику; статус, текст и правила переходов
+между состояниями принадлежат вызывающему экрану.
+
+```kotlin
+AppMainShield(
+    state = AppMainShieldState.Warning,
+    contentDescription = null, // Рядом есть доступный текст статуса защиты.
+)
+```
+
+Исходный размер — 248×276 dp. Modifier.width(124.dp) даёт 124×138 dp без обрезки.
+Если щит сам передаёт состояние без соседнего текста, передать локализованный
+contentDescription. Изображение не является кнопкой.
+
+Три прозрачных PNG экспортированы из вариантов Figma целиком, с исходным
+прогрессивным размытием, коррекцией цвета и знаком Dr.Web. Это позволяет сохранить
+оформление на API 26+, включая устройства без аппаратного RenderEffect.
+PNG 248×276 находятся в design/assets/main_shield и drawable-nodpi; Android
+масштабирует их в заданную dp-область. Для больших размеров потребуется экспорт
+с большей плотностью; увеличение имеющегося PNG не добавит детализации.
+
+Обновить оригиналы и Android-копии: `python3 tools/export_main_shield.py`.
+Скрипт использует локальный FIGMA_ACCESS_TOKEN и проверяет размеры до записи.
+Figma MCP export добавлял фон холста; сохранён нативный API-экспорт с прозрачностью.
+
+Превью: AppMainShieldLightPreview / DarkPreview показывают все варианты;
+InteractivePreview переключает enum через rememberSaveable;
+ScaledPreview проверяет уменьшение и описание для TalkBack.
+Шаблон Code Connect находится в figma/AppMainShield.figma.ts. Все три варианта
+проверены через опубликованную карту связей. В тестовом макете 30:54194 пока
+используется прежняя графика: для связи в Dev Mode её нужно заменить экземпляром
+main_shield. В Compose при сборке экрана используется AppMainShield.
 
 ## Диаграмма статистики
 
