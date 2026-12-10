@@ -4,6 +4,7 @@ Android-проект с компонентами Jetpack Compose и темой �
 
 ## Готово
 
+- `AppDonutChart` / `AppStatisticsChart`: кольцевая диаграмма с данными, итогом, доступным описанием и интерактивной легендой.
 - `AppButton` / `AppTextButton` / `AppIconButton`: стили Material 3, пять размеров, слоты иконок и доступные подписи.
 - `AppBottomNavigation` / `AppBottomNavigationItem`: вкладки Material 3, выбор, подписи, disabled и системные отступы.
 - `AppListItem`: варианты 1/2/3 строки, иконки, описание, дата, разделитель и native click/disabled.
@@ -12,7 +13,7 @@ Android-проект с компонентами Jetpack Compose и темой �
   слоты leading/trailing icons, стандартные взаимодействия Material 3.
 - Светлая и тёмная темы: по 239 семантических цветов, 9 текстовых стилей.
 - Превью компонентов: `AppChipLightPreview` и `AppChipDarkPreview`.
-- 61 иконка из SVG-экспорта, типизированные `AppIcon` / `AppIconName` и галерея превью.
+- 64 иконки из SVG-экспорта, типизированные `AppIcon` / `AppIconName` и галерея превью.
 - Code Connect для кнопок, Chips, Background карточек, List Item, нижней навигации и тринадцати иконок с меткой **Compose**.
 
 [AppChip.kt](app/src/main/java/com/example/androidai/ui/components/AppChip.kt) ·
@@ -183,6 +184,52 @@ Refresh, Notifications и AccountCircle. Подпись и видимость с
 Outlined Icon button перепутанные Size/Width нормализуются в размер и Wide.
 Нативные focus/hover/press заменяют статические состояния макета.
 
+## Диаграмма статистики
+
+`AppDonutChart` рисует кольцо на Compose Canvas: диаметр 184 dp, внутренний радиус
+66%, узкие промежутки между сегментами. Цвета задаются через AppChartSegment,
+обычно из AppTheme.colors.charts или MaterialTheme.colorScheme.
+Зависимость от внешней библиотеки графиков не требуется.
+
+```kotlin
+AppStatisticsChart(
+    title = "СОБЫТИЯ КОМПОНЕНТОВ",
+    summary = formattedTotal,
+    segments = segments,
+    onSegmentClick = { segment -> openCategory(segment.label) },
+    modifier = Modifier.fillMaxWidth(),
+)
+```
+
+`AppChartSegment.value` — конечный неотрицательный относительный вес. Итог summary
+передаётся отдельно; компонент не считает количество событий из относительных
+весов. В демонстрации только «2 928» взято из текста макета; доли восстановлены
+по углам дуг, а не являются реальными данными событий. Зелёный сегмент макета
+соответствует primary (#7CB242), который отличается от Charts/Green в экспорте.
+
+Пустой список и все нулевые значения дают нейтральное кольцо; один положительный
+сегмент — полное кольцо. Нормализация до суммирования поддерживает большие веса
+без переполнения. TalkBack получает название, полный итог и долю каждой категории.
+Очень длинный итог визуально ограничен двумя строками, доступное описание полное.
+
+`AppStatisticsChart` добавляет заголовок и легенду на AppChip. Обработчик категории
+передаётся снаружи; нажатие не меняет данные самостоятельно. Легенда переносится,
+подписи могут занимать несколько строк. Область нажатия 48 dp делает панель выше
+статического макета с рядами через 41 dp. AppChip получил необязательные
+containerColor, borderColor и labelMaxLines, стандартное оформление сохранено.
+
+Guard, MobileFilter и Url импортированы из исходных SVG Figma как двухцветные
+VectorDrawable 18 dp; используйте `tint = Color.Unspecified`. SquareDot использует
+семантический Charts/Gray. Превью Light/Dark, fontScale 2 и граничные данные находятся
+в `AppDonutChartPreview.kt`; интерактивный режим показывает выбранную категорию.
+
+**Code Connect кольца пока не опубликован.** В исходном макете
+[Group 1](https://www.figma.com/design/eI7uu7zKCnNvbbaxYoDJRx/Current-process?node-id=30-54210)
+— группа из четырёх эллипсов и текста, а не компонент библиотеки. Figma вернула
+“No published components found in this selection”. Для связи нужно оформить и
+опубликовать компонент кольца, затем добавить шаблон на его постоянный node-id.
+Маппинг на обычную группу не создаётся.
+
 ## Использование AppChip
 
 ```kotlin
@@ -239,6 +286,8 @@ AppChip(
 Экспорт хранится в `design/ic_test`. Генератор переносит исходные пути SVG в
 VectorDrawable без изменения геометрии и создаёт `AppIconName`. Цвет иконки
 по умолчанию берётся из `LocalContentColor`; размер — 24 dp, в чипах — 18 dp.
+Три двухцветные иконки легенды имеют исходный размер 18 dp и сохраняют свои цвета
+при передаче tint = Color.Unspecified.
 `Header.svg` является шапкой библиотеки и не входит в набор иконок.
 
 ```sh

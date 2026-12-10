@@ -8,7 +8,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 
 /**
- * Original monochrome icon from the Figma export. Intrinsic size is 24 dp.
+ * Original Figma icon: 24 dp monochrome or 18 dp two-colour chart legend icon.
+ * For Guard, MobileFilter and Url pass Color.Unspecified to preserve the original colours.
  * Pass null for [contentDescription] when an enclosing control already supplies its label.
  */
 @Composable

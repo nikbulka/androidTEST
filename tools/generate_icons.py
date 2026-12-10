@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert the exported 24 dp SVG icons to VectorDrawables without changing paths."""
+"""Convert exported 24 dp icons and 18 dp chart legend SVGs to VectorDrawables."""
 import argparse
 from pathlib import Path
 import re
@@ -17,6 +17,8 @@ ET.register_namespace("android", ANDROID)
 def converted(path):
     root = ET.parse(path).getroot()
     assert root.tag == f"{{{SVG}}}svg", path.name
+    if root.attrib.get("viewBox") == "0 0 18 18":
+        return converted_chart_icon(path, root)
     assert root.attrib.get("viewBox") == "0 0 24 24", path.name
     assert root.attrib.get("width") == root.attrib.get("height") == "24", path.name
     assert set(root.attrib) <= {"width", "height", "viewBox", "fill"}, path.name
@@ -34,6 +36,46 @@ def converted(path):
         f"{{{ANDROID}}}pathData": original.attrib["d"],
     })
     assert node.attrib[f"{{{ANDROID}}}pathData"] == original.attrib["d"]
+    ET.indent(vector)
+    return ('<?xml version="1.0" encoding="utf-8"?>\n'
+            f'<!-- Generated from design/ic_test/{path.name}; original geometry preserved. -->\n'
+            + ET.tostring(vector, encoding="unicode") + "\n")
+
+
+def converted_chart_icon(path, root):
+    """Preserve the three circular, two-colour 18 dp legend assets from Figma."""
+    assert path.stem in {"guard", "mobile_filter", "url"}, path.name
+    assert root.attrib.get("width") == root.attrib.get("height") == "18", path.name
+    group = root.find(f"{{{SVG}}}g")
+    assert group is not None and set(group.attrib) == {"id", "clip-path"}, path.name
+    children = list(group)
+    assert [c.tag for c in children] == [f"{{{SVG}}}circle", f"{{{SVG}}}path"], path.name
+    circle, original = children
+    assert {k: v for k, v in circle.attrib.items() if k != "id"} == {
+        "cx": "9", "cy": "9", "r": "9", "fill": circle.attrib["fill"],
+    }, path.name
+    assert re.fullmatch(r"#[0-9A-Fa-f]{6}", circle.attrib["fill"]), path.name
+    assert set(original.attrib) == {"id", "d", "fill"} and original.attrib["fill"] == "white", path.name
+    clip = root.find(f"{{{SVG}}}defs/{{{SVG}}}clipPath")
+    assert clip is not None and group.attrib["clip-path"] == f"url(#{clip.attrib['id']})", path.name
+    assert len(clip) == 1 and clip[0].tag == f"{{{SVG}}}rect", path.name
+    assert clip[0].attrib == {"width": "18", "height": "18", "fill": "white"}, path.name
+    vector = ET.Element("vector", {
+        f"{{{ANDROID}}}width": "18dp", f"{{{ANDROID}}}height": "18dp",
+        f"{{{ANDROID}}}viewportWidth": "18", f"{{{ANDROID}}}viewportHeight": "18",
+    })
+    # The source clips to its complete 18x18 viewport; keep the same clip.
+    ET.SubElement(vector, "clip-path", {
+        f"{{{ANDROID}}}pathData": "M0,0 H18 V18 H0 Z",
+    })
+    ET.SubElement(vector, "path", {
+        f"{{{ANDROID}}}fillColor": circle.attrib["fill"],
+        f"{{{ANDROID}}}pathData": "M0,9 A9,9 0,1 0,18 9 A9,9 0,1 0,0 9 Z",
+    })
+    ET.SubElement(vector, "path", {
+        f"{{{ANDROID}}}fillColor": "#FFFFFF",
+        f"{{{ANDROID}}}pathData": original.attrib["d"],
+    })
     ET.indent(vector)
     return ('<?xml version="1.0" encoding="utf-8"?>\n'
             f'<!-- Generated from design/ic_test/{path.name}; original geometry preserved. -->\n'

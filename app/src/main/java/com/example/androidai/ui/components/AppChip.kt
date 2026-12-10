@@ -13,6 +13,8 @@ import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -32,7 +34,8 @@ enum class AppChipType { Assistive, Filter, Input }
  *
  * Hover, focus and press follow Material 3 interactions. [interactionSource] can be hoisted
  * to observe these states. The visual minimum height is 32 dp; Material 3 keeps its accessible
- * touch target and permits the chip to grow with larger text.
+ * touch target and permits the chip to grow with larger text. Optional [containerColor]
+ * and [borderColor] customize the unselected appearance, for example a chart legend.
  */
 @Composable
 fun AppChip(
@@ -45,13 +48,17 @@ fun AppChip(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     interactionSource: MutableInteractionSource? = null,
+    containerColor: Color = Color.Unspecified,
+    borderColor: Color = Color.Unspecified,
+    labelMaxLines: Int = 1,
 ) {
+    require(labelMaxLines > 0) { "Chip labels need at least one line" }
     val colors = MaterialTheme.colorScheme
     val labelContent: @Composable () -> Unit = {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
+            maxLines = labelMaxLines,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -68,13 +75,14 @@ fun AppChip(
             trailingIcon = endIcon,
             shape = AppTheme.shapes.chip,
             colors = AssistChipDefaults.assistChipColors(
+                containerColor = containerColor,
                 labelColor = colors.onSurfaceVariant,
                 leadingIconContentColor = colors.onSurfaceVariant,
                 trailingIconContentColor = colors.onSurfaceVariant,
             ),
             border = AssistChipDefaults.assistChipBorder(
                 enabled = enabled,
-                borderColor = colors.outlineVariant,
+                borderColor = borderColor.takeOrElse { colors.outlineVariant },
             ),
             interactionSource = interactionSource,
         )
@@ -99,6 +107,7 @@ fun AppChip(
             trailingIcon = endIcon,
             shape = AppTheme.shapes.chip,
             colors = FilterChipDefaults.filterChipColors(
+                containerColor = containerColor,
                 labelColor = colors.onSurfaceVariant,
                 iconColor = colors.onSurfaceVariant,
                 selectedContainerColor = colors.primaryContainer,
@@ -109,7 +118,7 @@ fun AppChip(
             border = FilterChipDefaults.filterChipBorder(
                 enabled = enabled,
                 selected = selected,
-                borderColor = colors.outlineVariant,
+                borderColor = borderColor.takeOrElse { colors.outlineVariant },
             ),
             interactionSource = interactionSource,
         )
@@ -124,6 +133,7 @@ fun AppChip(
             trailingIcon = endIcon,
             shape = AppTheme.shapes.chip,
             colors = InputChipDefaults.inputChipColors(
+                containerColor = containerColor,
                 labelColor = colors.onSurfaceVariant,
                 leadingIconColor = colors.onSurfaceVariant,
                 trailingIconColor = colors.onSurfaceVariant,
@@ -135,7 +145,7 @@ fun AppChip(
             border = InputChipDefaults.inputChipBorder(
                 enabled = enabled,
                 selected = selected,
-                borderColor = colors.outlineVariant,
+                borderColor = borderColor.takeOrElse { colors.outlineVariant },
             ),
             interactionSource = interactionSource,
         )

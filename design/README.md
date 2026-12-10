@@ -62,7 +62,7 @@ AndroidAiTheme {
 Исходники размещаются в [nikbulka/androidTEST](https://github.com/nikbulka/androidTEST).
 Инструкция обновления связи — в корневом README.
 
-Экспорт `design/ic_test` импортирован: 61 иконка доступна через AppIconName.
+Экспорт `design/ic_test` импортирован: 64 иконки доступны через AppIconName.
 CalendarMonth и ArrowDropDown подключены к Code Connect для вложенных слотов Chips.
 Несвязанные иконки шаблон пропускает до создания соответствующего Compose-шаблона.
 Оригинальный SVG галочки Filter сохранён в `design/assets/chip_selected_check.svg`;
@@ -92,7 +92,18 @@ Add / Refresh / Notifications связаны через Code Connect; AccountCir
 подпись действия «Профиль». Локальный белый цвет иконок шапки нужно передавать
 явно, поскольку библиотечное свойство этих экземпляров остаётся Color=None.
 
-Остальной план первого экрана: диаграмма и сборка экрана с шапкой и историями.
+Созданы AppDonutChart и AppStatisticsChart: кольцо 184 dp, внутренний радиус 66%,
+цвета темы, итог и легенда из AppChip. Доли демонстрации получены из углов дуг;
+макет задаёт только общий итог «2 928», без чисел по категориям. Сегмент Green
+в макете совпадает с primary, а не с Charts/Green из экспорта.
+Иконки guard, mobile_filter и url загружены из Figma без изменения геометрии и
+сохраняют двухцветное оформление в VectorDrawable 18 dp.
+
+Связь Code Connect кольца ожидает опубликованный компонент: Group 1 (30:54210)
+в Current-process — обычная группа эллипсов и текста. Figma подтверждает отсутствие
+опубликованного компонента в выборе; шаблон на группу не создаётся.
+
+Остальной план первого экрана: сборка экрана с шапкой и историями.
 Полный UI Kit переносить не нужно.
 
 [Android UI Kit](https://www.figma.com/design/5HW8rx9QIgAseR8ayXZcN7/Android-Ui-Kit?node-id=55879-3580)
