@@ -5,9 +5,17 @@ import figma from 'figma'
 
 const instance = figma.selectedInstance
 const orientation = instance.getEnum('Orientation', { Vertical: 'Vertical', Horizontal: 'Horizontal' })
-const background = instance.findInstance('Background')
-const content = instance.findInstance('Content')
-if (background.type !== 'INSTANCE' || content.type !== 'INSTANCE' || orientation === undefined) throw new Error('Card structure is incomplete')
+// Instance layers may be renamed in consuming files. Resolve their connected
+// component identity first, retaining names for older/unpublished instances.
+let background = instance.findConnectedInstance('android-ai-app-card-background')
+if (background?.type !== 'INSTANCE') background = instance.findInstance('Background')
+let content = instance.findConnectedInstance('android-ai-card-content-vertical')
+if (content?.type !== 'INSTANCE') content = instance.findConnectedInstance('android-ai-card-content-horizontal')
+if (content?.type !== 'INSTANCE') content = instance.findInstance('Content')
+if (content?.type !== 'INSTANCE') content = instance.findInstance('Building Blocks/Content')
+if (orientation === undefined) throw new Error('Unsupported card orientation')
+if (background?.type !== 'INSTANCE') throw new Error('Card background is missing or not connected')
+if (content?.type !== 'INSTANCE') throw new Error('Card content is missing or not connected')
 const backgroundResult = background.executeTemplate()
 const properties = backgroundResult.metadata?.props
 if (!properties || typeof properties.style !== 'string' || typeof properties.selected !== 'boolean') throw new Error('Connect the card background before using Cards')
