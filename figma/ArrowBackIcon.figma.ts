@@ -10,5 +10,5 @@ export default {
     'import com.example.androidai.ui.components.icons.AppIconName',
   ],
   id: 'android-ai-icon-arrow-back',
-  metadata: { nestable: true },
+  metadata: { nestable: true, props: { actionLabel: 'Назад' } },
 }

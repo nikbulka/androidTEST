@@ -124,4 +124,12 @@ AppListItem динамически подставляет опубликован
 в assets/home. Скрипт tools/import_home_assets.py воспроизводит Android-ресурсы.
 Кольцо остаётся локальным кодом. Полный UI Kit переносить не нужно.
 
+App bar (58114:20565) связан с AppTopBar: 8 Configuration × Flat/On-scroll.
+Слоты сохраняют связи вложенных кнопок, трёх размеров текста, аватара, thumbnail
+и поиска. Все 16 опубликованных примеров проверены отдельной компиляцией.
+Заполнитель изображения (исходный imageHash 054dfe02e425078fdd66113858fbed2e929f9c10)
+хранится в assets/app_bar/placeholder.png и drawable-nodpi/app_bar_placeholder.png.
+Логотип повторно использует точный SVG/VectorDrawable главного экрана 96.1271×16.4614.
+Menu, ArrowBack и Search передают доступные подписи действий через metadata Code Connect.
+
 [Android UI Kit](https://www.figma.com/design/5HW8rx9QIgAseR8ayXZcN7/Android-Ui-Kit?node-id=55879-3580)

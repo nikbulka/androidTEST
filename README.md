@@ -5,6 +5,7 @@ Android-проект с компонентами Jetpack Compose и темой �
 ## Готово
 
 - `TestHomeScreen`: главный тестовый экран из компонентов Code Connect, прокрутка, вкладки, состояния защиты и тестовые действия.
+- `AppTopBar`: 8 конфигураций × 2 оформления, поиск, аватар и динамические слоты Code Connect.
 - `AppSwitch`: переключатель Material 3, 20 вариантов Code Connect, слоты иконок и доступные строки настроек.
 - `SecurityComponentsScreen` / `SettingsScreen`: две страницы из Figma, локальные переключатели и рабочая смена темы.
 - `AppMainShield`: оригинальная иллюстрация защиты, состояния Ok/Warning/Error и Code Connect.
@@ -81,6 +82,44 @@ edge-to-edge. При fontScale ≥ 1.5 действие заголовка ка�
 
 Превью находятся в TestHomeScreenPreview.kt: Light, Dark, Warning, Error и
 ширина 320 dp с fontScale 2.
+
+## Верхняя панель App bar
+
+[App bar в Figma](https://www.figma.com/design/5HW8rx9QIgAseR8ayXZcN7/Android-Ui-Kit?node-id=58114-20565)
+связан с AppTopBar. SmallCentered, Search, SmallImage, Small, Title, Logo, Medium и
+Large соответствуют всем восьми Configuration. Flat оставляет фон прозрачным,
+On-scroll добавляет surfaceContainerLow и нижнюю границу outlineVariant внутри
+панели. Вызывающий экран передаёт elevated по своему состоянию прокрутки; Medium
+и Large сохраняют развёрнутую компоновку, автоматического сворачивания нет.
+
+Small использует нативный TopAppBar, SmallCentered — CenterAlignedTopAppBar.
+Высота компактной панели — 64 dp без системных отступов; Medium/Large — 112/115 dp
+при стандартном шрифте и больше при переносах. Insets применяются внутри фона.
+В Scaffold нужно передавать innerPadding содержимому; если верхний inset уже
+обработан хостом, передать windowInsets = WindowInsets(0).
+
+AppTopBarText поддерживает заголовок и дополнительный текст; AppTopBarAvatar —
+изображение или инициалы; AppTopBarImage — заменяемое изображение 40 dp;
+AppTopBarBrand использует оригинальный локальный вектор Dr.Web и текст продукта.
+Пассивный аватар нужно помещать в подписанную кнопку 48 dp для действия профиля.
+
+AppSearchBar принимает TextFieldState: rememberTextFieldState() сохраняет запрос
+и выделение. onSearch получает запрос от IME Search; результаты и завершение
+редактирования принадлежат экрану. Поле поддерживает ведущую кнопку, действия,
+аватар и выравнивание. LocalAppSearchBarElevated / Centered передают оформление
+от подключённых Figma-блоков, явные параметры имеют приоритет.
+
+Все 16 вариантов панели опубликованы с меткой Compose. Девять шаблонов связывают
+панель, три размера текстового блока, аватар, thumbnail, Search bar и два контейнера
+поиска. Вложенные кнопки и замены разрешаются через executeTemplate(); видимость
+трёх действий берётся из свойств Figma. Все 16 полученных Compose-примеров отдельно
+проверены компиляцией с возвращёнными импортами.
+
+Превью AppTopBarLightPreview / DarkPreview показывают все варианты;
+LargeTextPreview — ширину 320 dp и fontScale 2. AppTopBarInteractivePreview
+демонстрирует редактирование запроса, IME Search, действия и оформление при прокрутке.
+Исходный PNG-заполнитель сохранён в design/assets/app_bar, Android-копия — в
+drawable-nodpi/app_bar_placeholder.png; painter можно заменить у вызывающего кода.
 
 ## Карточки Material 3
 
