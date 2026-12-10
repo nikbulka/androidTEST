@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -89,8 +88,7 @@ private fun CardGallery() {
                 AppCardHeader(
                     title = "Быстрые действия",
                     action = {
-                        // Replace with AppTextButton when that component is implemented.
-                        TextButton(onClick = { actionCount++ }) { Text("Добавить") }
+                        AppTextButton("Добавить", onClick = { actionCount++ })
                     },
                 )
                 Row(

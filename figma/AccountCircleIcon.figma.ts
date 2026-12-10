@@ -10,5 +10,5 @@ export default {
     'import com.example.androidai.ui.components.icons.AppIconName',
   ],
   id: 'android-ai-icon-account-circle',
-  metadata: { nestable: true },
+  metadata: { nestable: true, props: { actionLabel: 'Профиль' } },
 }

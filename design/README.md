@@ -85,7 +85,14 @@ Filled-карточек передаётся явно через containerColor.
 Navigation Bar, Vertical nav item и Home/Security/Settings/Info связаны через
 Code Connect; экранные скрытые подписи «Label» заменяются осмысленными в коде.
 
-Остальной план первого экрана: AppIconButton, AppTextButton
-и диаграмма. Полный UI Kit переносить не нужно.
+Созданы AppButton, AppTextButton и AppIconButton на Material 3: текстовые,
+заполненные, контурные, пять размеров и доступные подписи. Проверены обе темы,
+крупный текст и размеры кнопки обновления баз. Button / Icon button и иконки
+Add / Refresh / Notifications связаны через Code Connect; AccountCircle передаёт
+подпись действия «Профиль». Локальный белый цвет иконок шапки нужно передавать
+явно, поскольку библиотечное свойство этих экземпляров остаётся Color=None.
+
+Остальной план первого экрана: диаграмма и сборка экрана с шапкой и историями.
+Полный UI Kit переносить не нужно.
 
 [Android UI Kit](https://www.figma.com/design/5HW8rx9QIgAseR8ayXZcN7/Android-Ui-Kit?node-id=55879-3580)

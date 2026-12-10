@@ -4,6 +4,7 @@ Android-проект с компонентами Jetpack Compose и темой �
 
 ## Готово
 
+- `AppButton` / `AppTextButton` / `AppIconButton`: стили Material 3, пять размеров, слоты иконок и доступные подписи.
 - `AppBottomNavigation` / `AppBottomNavigationItem`: вкладки Material 3, выбор, подписи, disabled и системные отступы.
 - `AppListItem`: варианты 1/2/3 строки, иконки, описание, дата, разделитель и native click/disabled.
 - `AppCard`: Filled, Outlined, Elevated; `AppCardHeader` со слотами и превью Light/Dark/крупного текста.
@@ -12,7 +13,7 @@ Android-проект с компонентами Jetpack Compose и темой �
 - Светлая и тёмная темы: по 239 семантических цветов, 9 текстовых стилей.
 - Превью компонентов: `AppChipLightPreview` и `AppChipDarkPreview`.
 - 61 иконка из SVG-экспорта, типизированные `AppIcon` / `AppIconName` и галерея превью.
-- Code Connect для Chips, Background карточек, List Item, нижней навигации и десяти иконок с меткой **Compose**.
+- Code Connect для кнопок, Chips, Background карточек, List Item, нижней навигации и тринадцати иконок с меткой **Compose**.
 
 [AppChip.kt](app/src/main/java/com/example/androidai/ui/components/AppChip.kt) ·
 [Превью](app/src/main/java/com/example/androidai/ui/components/AppChipPreview.kt) ·
@@ -145,6 +146,42 @@ Home, Security, Settings и Info подключены как вложенные 
 пропускается с комментарием до собственной связи. В макете скрытые подписи ещё
 имеют значение «Label»: при сборке экрана использовать осмысленные названия
 «Главная», «Защита», «Настройки», как в интерактивном примере.
+
+## Кнопки Material 3
+
+`AppButton` поддерживает Filled, Text и Outlined; Accent, Secondary, White,
+Error и Alert; формы Round и Square и пять размеров XSmall–XLarge.
+`AppTextButton` — сокращённая запись текстовой кнопки. Высота растёт при переносе
+текста, область нажатия — минимум 48 dp. Состояния взаимодействия обрабатывает
+Material 3; enabled и обработчики передаются вызывающим кодом.
+
+```kotlin
+AppTextButton(label = "Добавить", onClick = { /* Добавить действие */ })
+AppIconButton(
+    label = "Обновить вирусные базы",
+    onClick = { /* Обновить базы */ },
+    style = AppIconButtonStyle.Filled,
+    color = AppIconButtonColor.White,
+    size = AppButtonSize.Large,
+    width = AppIconButtonWidth.Narrow,
+    icon = { AppIcon(AppIconName.Refresh, contentDescription = null) },
+)
+```
+
+`AppIconButton` использует Standard, Filled или Outlined, три ширины и обязательный
+непустой label для TalkBack. Иконка получает размер и цвет кнопки. В заголовке
+экрана для профиля и уведомлений следует явно передать White: белые иконки в
+макете заданы локальным переопределением поверх библиотечного Color=None.
+
+Превью: `AppButtonLightPreview`, `AppButtonDarkPreview`,
+`AppButtonLargeTextPreview`, `AppButtonSizesPreview`. Заголовок карточки также
+использует AppTextButton. Проверены крупный текст и кнопка обновления 64×96 dp.
+
+Code Connect связывает наборы Button и Icon button, включая вложенные Add,
+Refresh, Notifications и AccountCircle. Подпись и видимость слотов берутся из
+экземпляра. Необычный Size=Enabled у Button сопоставлен Large; у 25 вариантов
+Outlined Icon button перепутанные Size/Width нормализуются в размер и Wide.
+Нативные focus/hover/press заменяют статические состояния макета.
 
 ## Использование AppChip
 
