@@ -1,22 +1,21 @@
 package com.example.androidai.ui.home
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -24,12 +23,16 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,13 +45,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.androidai.ui.components.AppBottomNavigation
 import com.example.androidai.ui.components.AppBottomNavigationItem
-import com.example.androidai.ui.components.AppCard
-import com.example.androidai.ui.components.AppCardHeader
 import com.example.androidai.ui.components.AppChip
-import com.example.androidai.ui.components.AppMainShield
 import com.example.androidai.ui.components.AppMainShieldState
 import com.example.androidai.ui.components.AppTextButton
 import com.example.androidai.ui.components.icons.AppIcon
@@ -58,10 +60,9 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * Interactive test composition of the Figma home design and Code Connect components.
- * All security data is a fixture. No scans, subscriptions or network operations run.
- * Navigation, protection state, row scroll positions and the update label survive
- * Activity recreation through saveable state.
+ * Three test pages composed from Figma and the connected component library.
+ * Security switches are local fixtures; no scan, telemetry, purchase or server
+ * operation is performed. Navigation, options and scroll positions are saveable.
  */
 @Composable
 fun TestHomeScreen(
@@ -69,16 +70,30 @@ fun TestHomeScreen(
     darkTheme: Boolean = isSystemInDarkTheme(),
     initialProtectionState: AppMainShieldState = AppMainShieldState.Ok,
     initialTab: Int = 0,
+    themeLabel: String = "Системная",
+    onThemeChange: (String) -> Unit = {},
 ) {
     var protectionState by rememberSaveable { mutableStateOf(initialProtectionState) }
     var selectedTab by rememberSaveable { mutableIntStateOf(initialTab) }
     var updated by rememberSaveable { mutableStateOf("17.04.25 12:30") }
     var dialogTitle by rememberSaveable { mutableStateOf<String?>(null) }
+    var choiceTitle by rememberSaveable { mutableStateOf<String?>(null) }
+    var connection by rememberSaveable { mutableStateOf("Wi-Fi и мобильная сеть") }
+    var updates by rememberSaveable { mutableStateOf("Wi-Fi и мобильная сеть") }
+    var notificationStyle by rememberSaveable { mutableStateOf("Системная") }
+    var securityFlags by rememberSaveable { mutableStateOf(booleanArrayOf(true, false, true, true, true, true)) }
+    var settingsFlags by rememberSaveable { mutableStateOf(booleanArrayOf(true, true, false, false)) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val pages = rememberSaveableStateHolder()
     val tabs = listOf("Главная" to AppIconName.Home, "Защита" to AppIconName.Security, "Настройки" to AppIconName.Settings)
-    val action: (String) -> Unit = { dialogTitle = it }
+    val action: (String) -> Unit = { title ->
+        if (title in listOf("Тема", "Тип подключения", "Обновление вирусных баз", "Вид панели уведомлений")) {
+            choiceTitle = title
+        } else {
+            dialogTitle = title
+        }
+    }
 
     Box(modifier.fillMaxSize()) {
         Scaffold(
@@ -86,6 +101,19 @@ fun TestHomeScreen(
             containerColor = MaterialTheme.colorScheme.surface,
             contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
             snackbarHost = { SnackbarHost(snackbar) },
+            topBar = {
+                if (selectedTab != 0) {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                if (selectedTab == 1) "Компоненты защиты" else "Настройки",
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
+                            )
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                    )
+                }
+            },
             bottomBar = {
                 AppBottomNavigation {
                     tabs.forEachIndexed { index, (label, icon) ->
@@ -100,8 +128,8 @@ fun TestHomeScreen(
             },
         ) { innerPadding ->
             pages.SaveableStateProvider(selectedTab) {
-                if (selectedTab == 0) {
-                    HomeContent(
+                when (selectedTab) {
+                    0 -> HomeContent(
                         state = protectionState,
                         darkTheme = darkTheme,
                         padding = innerPadding,
@@ -112,33 +140,104 @@ fun TestHomeScreen(
                         updated = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yy HH:mm"))
                         scope.launch { snackbar.showSnackbar("Тестовое обновление баз завершено") }
                     }
-                } else {
-                    ProtectionTestPanel(
-                        title = tabs[selectedTab].first,
-                        state = protectionState,
-                        onStateChange = { protectionState = it },
-                        onHome = { selectedTab = 0 },
+                    1 -> SecurityComponentsScreen(
+                        flags = securityFlags,
+                        onToggle = { index, value ->
+                            securityFlags = securityFlags.copyOf().also { it[index] = value }
+                        },
+                        onAction = action,
+                        padding = innerPadding,
+                    )
+                    2 -> SettingsScreen(
+                        theme = themeLabel,
+                        connection = connection,
+                        updates = updates,
+                        flags = settingsFlags,
+                        onToggle = { index, value ->
+                            settingsFlags = settingsFlags.copyOf().also { it[index] = value }
+                        },
+                        onAction = action,
                         padding = innerPadding,
                     )
                 }
             }
         }
-        // Keep status icons legible when lazy content scrolls behind the system bar.
-        Box(
-            Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
-                .background(
-                    if (selectedTab == 0) protectionTopColor(protectionState, darkTheme)
-                    else MaterialTheme.colorScheme.surface,
-                ),
-        )
+        if (selectedTab == 0) {
+            Box(
+                Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
+                    .background(protectionTopColor(protectionState, darkTheme)),
+            )
+        }
     }
 
     dialogTitle?.let { title ->
         AlertDialog(
             onDismissRequest = { dialogTitle = null },
             title = { Text(title) },
-            text = { Text("Тестовый режим: действие выбрано. Реальные операции защиты и покупки не выполняются.") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Тестовый режим: реальные операции защиты, отправка данных и покупки не выполняются.")
+                    if (title == "О приложении") {
+                        Text("Состояние главного экрана", style = MaterialTheme.typography.titleSmall)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AppMainShieldState.entries.forEach { option ->
+                                AppChip(
+                                    label = when (option) {
+                                        AppMainShieldState.Ok -> "Защищено"
+                                        AppMainShieldState.Warning -> "Внимание"
+                                        AppMainShieldState.Error -> "Ошибка"
+                                    },
+                                    selected = protectionState == option,
+                                    onClick = { protectionState = option },
+                                )
+                            }
+                        }
+                    }
+                }
+            },
             confirmButton = { AppTextButton("Понятно", onClick = { dialogTitle = null }) },
+        )
+    }
+
+    choiceTitle?.let { title ->
+        val options = when (title) {
+            "Тема" -> listOf("Системная", "Светлая", "Тёмная")
+            "Вид панели уведомлений" -> listOf("Системная", "Компактная")
+            else -> listOf("Wi-Fi и мобильная сеть", "Только Wi-Fi")
+        }
+        val selected = when (title) {
+            "Тема" -> themeLabel
+            "Тип подключения" -> connection
+            "Обновление вирусных баз" -> updates
+            else -> notificationStyle
+        }
+        AlertDialog(
+            onDismissRequest = { choiceTitle = null },
+            title = { Text(title) },
+            text = {
+                Column {
+                    options.forEach { value ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .selectable(selected = selected == value, role = Role.RadioButton) {
+                                    when (title) {
+                                        "Тема" -> onThemeChange(value)
+                                        "Тип подключения" -> connection = value
+                                        "Обновление вирусных баз" -> updates = value
+                                        else -> notificationStyle = value
+                                    }
+                                    choiceTitle = null
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            RadioButton(selected = selected == value, onClick = null)
+                            Text(value)
+                        }
+                    }
+                }
+            },
+            confirmButton = { AppTextButton("Отмена", onClick = { choiceTitle = null }) },
         )
     }
 }
@@ -172,62 +271,9 @@ private fun HomeContent(
                 QuickActionsCard(onAction, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
             }
         }
-        item(key = "bases") {
-            VirusBasesRow(updated, onRefresh, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
-        }
-        item(key = "statistics") {
-            StatisticsCard(onAction, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
-        }
-        item(key = "events") {
-            EventsCard(onAction, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
-        }
+        item(key = "bases") { VirusBasesRow(updated, onRefresh, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
+        item(key = "statistics") { StatisticsCard(onAction, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
+        item(key = "events") { EventsCard(onAction, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
         item(key = "bottom-space") { Spacer(Modifier.height(4.dp)) }
-    }
-}
-
-@Composable
-private fun ProtectionTestPanel(
-    title: String,
-    state: AppMainShieldState,
-    onStateChange: (AppMainShieldState) -> Unit,
-    onHome: () -> Unit,
-    padding: PaddingValues,
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
-        contentPadding = PaddingValues(
-            start = padding.calculateStartPadding(LocalLayoutDirection.current) + 16.dp,
-            end = padding.calculateEndPadding(LocalLayoutDirection.current) + 16.dp,
-            top = padding.calculateTopPadding() + 16.dp,
-            bottom = padding.calculateBottomPadding() + 16.dp,
-        ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item {
-            AppCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                AppCardHeader(title)
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Выберите состояние для проверки главного экрана", style = MaterialTheme.typography.bodyLarge)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AppMainShieldState.entries.forEach { option ->
-                            AppChip(
-                                label = when (option) {
-                                    AppMainShieldState.Ok -> "Защищено"
-                                    AppMainShieldState.Warning -> "Внимание"
-                                    AppMainShieldState.Error -> "Ошибка"
-                                },
-                                selected = state == option,
-                                onClick = { onStateChange(option) },
-                                modifier = Modifier.testTag("state_${option.name.lowercase()}"),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        item { AppMainShield(state = state, contentDescription = protectionTitle(state)) }
-        item { Text(protectionTitle(state), style = MaterialTheme.typography.titleLarge) }
-        item { AppTextButton("На главный экран", onClick = onHome) }
     }
 }
