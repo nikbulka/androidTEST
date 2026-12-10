@@ -74,7 +74,12 @@ VectorDrawable сохраняет его геометрию.
 Тени и состояния взаимодействия используют Material 3; локальный белый фон больших
 Filled-карточек передаётся явно через containerColor.
 
-Остальной план первого экрана: AppIconButton, AppTextButton, AppListItem,
+Создан AppListItem на актуальном Material 3 ListItem: 1/2/3 строки, описание,
+дата, слоты, divider и disabled. Превью журнала проверены в Light/Dark и с крупным
+шрифтом. List Item и иконки DocumentSearch, HardDrive, Language, AccountCircle
+связаны через Code Connect; неподключённые слоты других вариантов явно отмечены.
+
+Остальной план первого экрана: AppIconButton, AppTextButton,
 AppBottomNavigation и диаграмма. Полный UI Kit переносить не нужно.
 
 [Android UI Kit](https://www.figma.com/design/5HW8rx9QIgAseR8ayXZcN7/Android-Ui-Kit?node-id=55879-3580)

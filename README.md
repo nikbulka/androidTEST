@@ -4,13 +4,14 @@ Android-проект с компонентами Jetpack Compose и темой �
 
 ## Готово
 
+- `AppListItem`: варианты 1/2/3 строки, иконки, описание, дата, разделитель и native click/disabled.
 - `AppCard`: Filled, Outlined, Elevated; `AppCardHeader` со слотами и превью Light/Dark/крупного текста.
 - `AppChip`: Assistive, Filter и Input, выбранные и отключённые состояния,
   слоты leading/trailing icons, стандартные взаимодействия Material 3.
 - Светлая и тёмная темы: по 239 семантических цветов, 9 текстовых стилей.
 - Превью компонентов: `AppChipLightPreview` и `AppChipDarkPreview`.
 - 61 иконка из SVG-экспорта, типизированные `AppIcon` / `AppIconName` и галерея превью.
-- Code Connect для Chips, Background карточек, CalendarMonth и ArrowDropDown с меткой **Compose**.
+- Code Connect для Chips, Background карточек, List Item и шести иконок с меткой **Compose**.
 
 [AppChip.kt](app/src/main/java/com/example/androidai/ui/components/AppChip.kt) ·
 [Превью](app/src/main/java/com/example/androidai/ui/components/AppChipPreview.kt) ·
@@ -73,6 +74,38 @@ Style и выбранное состояние вложенного фона. С
 python3 tools/code_connect.py check --file AppCardBackground.figma.ts
 python3 tools/code_connect.py publish --file AppCardBackground.figma.ts
 ```
+
+## Списки Material 3
+
+`AppListItem` использует актуальные passive/clickable перегрузки Material 3 ListItem.
+`OneLine`, `TwoLine`, `ThreeLine` имеют минимальную высоту 56/72/88 dp.
+В TwoLine описание сокращается до одной строки; ThreeLine переносит полный текст.
+Горизонтальные отступы — 16 dp, промежутки до слотов — 16 dp.
+Весь элемент растёт по содержимому. При системном fontScale ≥ 1.5 дата переносится
+под описание, чтобы не сужать текст. Светлая и тёмная темы используют общие токены.
+
+```kotlin
+AppListItem(
+    headline = "Полная проверка",
+    supportingText = "Проверка завершена\nОбъектов: 0",
+    trailingText = "01.01.2024",
+    type = AppListItemType.ThreeLine,
+    leadingContent = { AppIcon(AppIconName.DocumentSearch, contentDescription = null) },
+    onClick = { /* Открыть запись */ },
+)
+```
+
+Без `onClick` строка пассивна. `showDivider` добавляет стандартный полноширинный
+разделитель; произвольные типы разделителей Figma пока не сопоставлены.
+`trailingContent` задаёт пользовательский слот вместо `trailingText`.
+`AppListItemLightPreview` / `AppListItemDarkPreview` показывают журнал из четырёх
+записей; `AppListItemLargeTextPreview` проверяет увеличенный шрифт на ширине 320 dp.
+
+Связь набора List Item → AppListItem находится в `figma/AppListItem.figma.ts`.
+Вложенные DocumentSearch, HardDrive, Language и AccountCircle имеют свои связи.
+Все варианты текста сопоставлены; неподключённые аватары, медиа и контролы
+шаблон пропускает с явным комментарием — их нужно связать перед использованием.
+Для первого экрана используются варианты Leading=Icon, Trailing=None.
 
 ## Использование AppChip
 
