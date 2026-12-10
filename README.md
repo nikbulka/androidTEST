@@ -14,7 +14,7 @@ Android-проект с компонентами Jetpack Compose и темой �
 - Светлая и тёмная темы: по 239 семантических цветов, 9 текстовых стилей.
 - Превью компонентов: `AppChipLightPreview` и `AppChipDarkPreview`.
 - 64 иконки из SVG-экспорта, типизированные `AppIcon` / `AppIconName` и галерея превью.
-- Code Connect для кнопок, Chips, Background карточек, List Item, нижней навигации и тринадцати иконок с меткой **Compose**.
+- Code Connect для кнопок, Chips, Background карточек, List Item, нижней навигации и всех 64 иконок с меткой **Compose**.
 
 [AppChip.kt](app/src/main/java/com/example/androidai/ui/components/AppChip.kt) ·
 [Превью](app/src/main/java/com/example/androidai/ui/components/AppChipPreview.kt) ·
@@ -223,12 +223,9 @@ VectorDrawable 18 dp; используйте `tint = Color.Unspecified`. SquareD
 семантический Charts/Gray. Превью Light/Dark, fontScale 2 и граничные данные находятся
 в `AppDonutChartPreview.kt`; интерактивный режим показывает выбранную категорию.
 
-**Code Connect кольца пока не опубликован.** В исходном макете
+**Кольцо по решению проекта остаётся только в Compose, без Code Connect.**
 [Group 1](https://www.figma.com/design/eI7uu7zKCnNvbbaxYoDJRx/Current-process?node-id=30-54210)
-— группа из четырёх эллипсов и текста, а не компонент библиотеки. Figma вернула
-“No published components found in this selection”. Для связи нужно оформить и
-опубликовать компонент кольца, затем добавить шаблон на его постоянный node-id.
-Маппинг на обычную группу не создаётся.
+в макете — группа эллипсов и текста. Создание компонента кольца в Figma отложено.
 
 ## Использование AppChip
 
@@ -266,10 +263,11 @@ python3 tools/code_connect.py publish
 закреплённым Node 22 и читает `FIGMA_ACCESS_TOKEN` из локального `.env.local`.
 Токен нужен только для запросов к Figma; для сборки приложения он не требуется.
 
-Вложенные иконки Chips (`calendar_month` и `arrow_drop_down`) связаны с
-`AppIcon`. Остальные иконки доступны в Compose; отдельные Figma-связи для них
-добавляются по мере использования. Галочка выбранного Filter сохранена отдельно
-из исходного SVG Figma.
+Все 64 экспортированные иконки связаны с AppIcon: 61 из исходного набора и
+3 двухцветные иконки легенды. Каждый `figma/*Icon.figma.ts` указывает на точный
+компонент Android UI Kit и AppIconName. Вложенные слоты разрешаются динамически
+через executeTemplate(), поэтому новые связи работают в чипах, кнопках и списках.
+Галочка выбранного Filter сохранена отдельно из исходного SVG Figma.
 
 ## Иконки
 
