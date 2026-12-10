@@ -79,7 +79,13 @@ Filled-карточек передаётся явно через containerColor.
 шрифтом. List Item и иконки DocumentSearch, HardDrive, Language, AccountCircle
 связаны через Code Connect; неподключённые слоты других вариантов явно отмечены.
 
-Остальной план первого экрана: AppIconButton, AppTextButton,
-AppBottomNavigation и диаграмма. Полный UI Kit переносить не нужно.
+Созданы AppBottomNavigation / AppBottomNavigationItem на NavigationBar Material 3.
+Проверены выбранные вкладки, Light/Dark, подписи, disabled и системный нижний
+отступ. Компактная область нажатия — 48 dp вместо экранных 44 dp.
+Navigation Bar, Vertical nav item и Home/Security/Settings/Info связаны через
+Code Connect; экранные скрытые подписи «Label» заменяются осмысленными в коде.
+
+Остальной план первого экрана: AppIconButton, AppTextButton
+и диаграмма. Полный UI Kit переносить не нужно.
 
 [Android UI Kit](https://www.figma.com/design/5HW8rx9QIgAseR8ayXZcN7/Android-Ui-Kit?node-id=55879-3580)

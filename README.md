@@ -4,6 +4,7 @@ Android-проект с компонентами Jetpack Compose и темой �
 
 ## Готово
 
+- `AppBottomNavigation` / `AppBottomNavigationItem`: вкладки Material 3, выбор, подписи, disabled и системные отступы.
 - `AppListItem`: варианты 1/2/3 строки, иконки, описание, дата, разделитель и native click/disabled.
 - `AppCard`: Filled, Outlined, Elevated; `AppCardHeader` со слотами и превью Light/Dark/крупного текста.
 - `AppChip`: Assistive, Filter и Input, выбранные и отключённые состояния,
@@ -11,7 +12,7 @@ Android-проект с компонентами Jetpack Compose и темой �
 - Светлая и тёмная темы: по 239 семантических цветов, 9 текстовых стилей.
 - Превью компонентов: `AppChipLightPreview` и `AppChipDarkPreview`.
 - 61 иконка из SVG-экспорта, типизированные `AppIcon` / `AppIconName` и галерея превью.
-- Code Connect для Chips, Background карточек, List Item и шести иконок с меткой **Compose**.
+- Code Connect для Chips, Background карточек, List Item, нижней навигации и десяти иконок с меткой **Compose**.
 
 [AppChip.kt](app/src/main/java/com/example/androidai/ui/components/AppChip.kt) ·
 [Превью](app/src/main/java/com/example/androidai/ui/components/AppChipPreview.kt) ·
@@ -106,6 +107,44 @@ AppListItem(
 Все варианты текста сопоставлены; неподключённые аватары, медиа и контролы
 шаблон пропускает с явным комментарием — их нужно связать перед использованием.
 Для первого экрана используются варианты Leading=Icon, Trailing=None.
+
+## Нижняя навигация Material 3
+
+`AppBottomNavigation` содержит 3–5 `AppBottomNavigationItem`. Выбор и переходы
+хранятся у вызывающего кода. `AppBottomNavigationInteractivePreview` показывает
+Scaffold с тремя вкладками и `rememberSaveable`.
+
+```kotlin
+AppBottomNavigation {
+    AppBottomNavigationItem(
+        label = "Главная",
+        selected = selectedTab == 0,
+        onClick = { selectedTab = 0 },
+        icon = { AppIcon(AppIconName.Home, contentDescription = null) },
+    )
+    // Добавить вкладки «Защита» и «Настройки» тем же способом.
+}
+```
+
+По умолчанию подписи скрыты, но обязательный label остаётся доступен для TalkBack.
+Для подписей передать `compact = false` контейнеру и `showLabel = true` вкладкам.
+Компактная область нажатия — 48 dp вместо 44 dp в экранном макете. Вариант с
+подписями использует минимум 80 dp и растёт при увеличении текста. Индикатор
+выбора Material 3 — 56×32 dp; цвета взяты из темы. Вкладки поддерживают native
+selected/disabled/focus/hover/press и необязательный badge-слот.
+
+`windowInsets` по умолчанию берётся из NavigationBarDefaults. Insets применяются
+внутри цветной Surface, фон продолжается под системную панель. Не добавлять
+navigationBarsPadding снаружи повторно. В Scaffold передавать innerPadding
+содержимому экрана. Отступ 24 dp отдельно проверяется в
+`AppBottomNavigationInsetsPreview`.
+
+Figma Navigation Bar и Vertical nav item связаны с контейнером и вкладкой.
+Количество 3/4/5 и showLabel определяют состав и компактный режим динамически.
+Home, Security, Settings и Info подключены как вложенные иконки; Badge пока
+пропускается с комментарием до собственной связи. В макете скрытые подписи ещё
+имеют значение «Label»: при сборке экрана использовать осмысленные названия
+«Главная», «Защита», «Настройки», как в интерактивном примере.
 
 ## Использование AppChip
 
