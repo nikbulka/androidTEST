@@ -1,6 +1,7 @@
 package com.example.androidai.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,13 +11,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.example.androidai.ui.theme.AppTheme
 
 /**
  * Card heading from the screen's Head & Button / Head&Subhead content variants.
- * [action] and [supportingIcon] are caller-owned slots, not actions on the whole card.
- * Text wraps with available width and font scale; height is never fixed.
+ * Slots belong to the caller. At large font sizes the action moves below the
+ * heading so it does not squeeze the title into a narrow column.
  */
 @Composable
 fun AppCardHeader(
@@ -26,37 +28,46 @@ fun AppCardHeader(
     supportingIcon: @Composable (() -> Unit)? = null,
     action: @Composable (() -> Unit)? = null,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = if (action == null) 16.dp else 0.dp)
-            .padding(vertical = if (action == null) 16.dp else 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    if ((action != null) && (LocalDensity.current.fontScale >= 1.5f)) {
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = title,
-                style = AppTheme.typography.titleLargeEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (supportingText != null) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    supportingIcon?.invoke()
-                    Text(
-                        text = supportingText,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+            CardHeadingText(title, supportingText, supportingIcon, Modifier.fillMaxWidth())
+            Box(Modifier.align(Alignment.End)) { action() }
+        }
+    } else {
+        Row(
+            modifier = modifier.fillMaxWidth()
+                .padding(start = 16.dp, end = if (action == null) 16.dp else 0.dp)
+                .padding(vertical = if (action == null) 16.dp else 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CardHeadingText(title, supportingText, supportingIcon, Modifier.weight(1f))
+            action?.invoke()
+        }
+    }
+}
+
+@Composable
+private fun CardHeadingText(
+    title: String,
+    supportingText: String?,
+    supportingIcon: @Composable (() -> Unit)?,
+    modifier: Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = AppTheme.typography.titleLargeEmphasized, color = MaterialTheme.colorScheme.onSurface)
+        if (supportingText != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                supportingIcon?.invoke()
+                Text(
+                    supportingText,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
-        action?.invoke()
     }
 }

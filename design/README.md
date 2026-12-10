@@ -111,7 +111,11 @@ main_shield (60858:5218) связан с AppMainShield. Варианты ok/warn
 и знак Dr.Web сохранены в экспорте, без зависимости от версии Android.
 Обновление ресурсов: python3 tools/export_main_shield.py (локальный токен).
 
-Остальной план первого экрана: сборка экрана с шапкой и историями.
-Полный UI Kit переносить не нужно.
+Тестовый экран собран в ui/home/TestHomeScreen.kt и подключён к MainActivity.
+Повторно использованы компоненты Code Connect, оригинальные истории и логотип.
+Состояния Ok/Warning/Error переключаются во вкладках защиты и настроек.
+Шесть исходных градиентов сохранены в tokens/home-gradients.json; изображения —
+в assets/home. Скрипт tools/import_home_assets.py воспроизводит Android-ресурсы.
+Кольцо остаётся локальным кодом. Полный UI Kit переносить не нужно.
 
 [Android UI Kit](https://www.figma.com/design/5HW8rx9QIgAseR8ayXZcN7/Android-Ui-Kit?node-id=55879-3580)
