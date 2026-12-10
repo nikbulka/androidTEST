@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parse, validate or publish AppChip and its two icon mappings. Credentials stay local."""
+"""Parse, validate or publish Compose component mappings. Credentials stay local."""
 import argparse
 import json
 import os
@@ -25,7 +25,15 @@ def token_from_local_env():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("parse", "check", "publish"), nargs="?", default="check")
+    parser.add_argument("--file", action="append", dest="files", help="Template basename; repeat to select specific mappings")
     args = parser.parse_args()
+    templates = sorted((ROOT / "figma").glob("*.figma.ts"))
+    if args.files:
+        requested = set(args.files)
+        templates = [path for path in templates if path.name in requested]
+        if {path.name for path in templates} != requested:
+            print("Unknown template. Use a basename from figma/*.figma.ts.")
+            return 2
     package = ROOT / "figma/node_modules/@figma/code-connect"
     if not (package / "package.json").exists():
         print("Install tooling first: npm --prefix figma ci")
@@ -51,9 +59,7 @@ def main():
         str(package / executable), "connect",
         "parse" if args.action == "parse" else "publish",
         "--config", str(ROOT / "figma.config.json"),
-        "--file", str(ROOT / "figma/AppChip.figma.ts"),
-        str(ROOT / "figma/CalendarMonthIcon.figma.ts"),
-        str(ROOT / "figma/ArrowDropDownIcon.figma.ts"),
+        "--file", *[str(path) for path in templates],
         "--skip-update-check",
     ]
     if args.action == "check":

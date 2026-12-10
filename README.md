@@ -4,12 +4,13 @@ Android-проект с компонентами Jetpack Compose и темой �
 
 ## Готово
 
+- `AppCard`: Filled, Outlined, Elevated; `AppCardHeader` со слотами и превью Light/Dark/крупного текста.
 - `AppChip`: Assistive, Filter и Input, выбранные и отключённые состояния,
   слоты leading/trailing icons, стандартные взаимодействия Material 3.
 - Светлая и тёмная темы: по 239 семантических цветов, 9 текстовых стилей.
 - Превью компонентов: `AppChipLightPreview` и `AppChipDarkPreview`.
 - 61 иконка из SVG-экспорта, типизированные `AppIcon` / `AppIconName` и галерея превью.
-- Code Connect для Chips, CalendarMonth и ArrowDropDown с меткой **Compose**.
+- Code Connect для Chips, Background карточек, CalendarMonth и ArrowDropDown с меткой **Compose**.
 
 [AppChip.kt](app/src/main/java/com/example/androidai/ui/components/AppChip.kt) ·
 [Превью](app/src/main/java/com/example/androidai/ui/components/AppChipPreview.kt) ·
@@ -28,6 +29,50 @@ Android-проект с компонентами Jetpack Compose и темой �
 
 При запуске из терминала `JAVA_HOME` должен указывать на совместимый JDK.
 Android Studio запускает сборку с настроенным Gradle JDK.
+
+## Карточки Material 3
+
+`AppCard` поддерживает Filled, Outlined и Elevated, радиус из `AppTheme.shapes.card`,
+пассивный контейнер или `onClick`, disabled и управляемое `selected` с рамкой 2 dp.
+Стандартные состояния взаимодействия и высота тени следуют Material 3:
+Android-тень не воспроизводит CSS/Figma blur 15 px буквально.
+
+Filled использует surfaceContainerHigh; Outlined и Elevated — surfaceContainerLow.
+В тестовом экране большие Filled-карточки имеют локальное переопределение цвета:
+его нужно явно передавать через `containerColor`. Внутренние отступы по умолчанию
+нулевые, чтобы компоновать заголовки, списки и медиа без двойных отступов.
+
+```kotlin
+AppCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+    AppCardHeader(
+        title = "Вирусные базы",
+        supportingText = "Обновлено: 17.04.25 12:30",
+        supportingIcon = {
+            AppIcon(AppIconName.Check, contentDescription = null)
+        },
+    )
+}
+```
+
+`AppCardHeader` предоставляет слоты supportingIcon и action. Вложенные действия
+не делают всю карточку кликабельной. `enabled` управляет только собственным
+нажатием карточки; вложенные кнопки имеют своё состояние.
+
+Превью: `AppCardLightPreview`, `AppCardDarkPreview`, `AppCardLargeTextPreview`.
+В интерактивном режиме можно проверить выбор карточки и независимые действия.
+Большие изображения, истории и графики не входят в базовый контейнер.
+
+Figma Background → AppCard: `figma/AppCardBackground.figma.ts` отображает все три
+Style и выбранное состояние вложенного фона. Содержимое карточки задаёт вызывающий
+код. Заголовки Head & Button / Head&Subhead требуют публикации новых вариантов
+содержимого в Figma перед добавлением собственных связей Code Connect.
+
+Проверить или опубликовать только карточку:
+
+```sh
+python3 tools/code_connect.py check --file AppCardBackground.figma.ts
+python3 tools/code_connect.py publish --file AppCardBackground.figma.ts
+```
 
 ## Использование AppChip
 

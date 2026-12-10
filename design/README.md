@@ -68,7 +68,13 @@ CalendarMonth и ArrowDropDown подключены к Code Connect для вл�
 Оригинальный SVG галочки Filter сохранён в `design/assets/chip_selected_check.svg`;
 VectorDrawable сохраняет его геометрию.
 
-Остальной план первого экрана: AppCard, AppIconButton, AppListItem,
-AppBottomNavigation. Полный UI Kit переносить не нужно.
+Созданы AppCard (Filled, Outlined, Elevated) и AppCardHeader. Background связан
+с AppCard через Code Connect; новые варианты заголовков содержимого требуют
+публикации изменений библиотеки Figma. Превью проверяют Light/Dark и крупный текст.
+Тени и состояния взаимодействия используют Material 3; локальный белый фон больших
+Filled-карточек передаётся явно через containerColor.
+
+Остальной план первого экрана: AppIconButton, AppTextButton, AppListItem,
+AppBottomNavigation и диаграмма. Полный UI Kit переносить не нужно.
 
 [Android UI Kit](https://www.figma.com/design/5HW8rx9QIgAseR8ayXZcN7/Android-Ui-Kit?node-id=55879-3580)
