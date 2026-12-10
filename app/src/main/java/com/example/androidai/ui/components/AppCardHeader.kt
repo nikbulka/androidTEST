@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -57,10 +59,10 @@ private fun CardHeadingText(
     modifier: Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, style = AppTheme.typography.titleLargeEmphasized, color = MaterialTheme.colorScheme.onSurface)
+        Text(title, style = AppTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = MaterialTheme.colorScheme.onSurface)
         if (supportingText != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                supportingIcon?.invoke()
+                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) { supportingIcon?.invoke() }
                 Text(
                     supportingText,
                     style = MaterialTheme.typography.bodyLarge,

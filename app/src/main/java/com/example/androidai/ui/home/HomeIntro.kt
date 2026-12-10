@@ -7,10 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -24,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,6 +34,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.androidai.R
 import com.example.androidai.ui.components.AppIconButton
+import com.example.androidai.ui.components.AppCard
+import com.example.androidai.ui.components.AppTopBar
+import com.example.androidai.ui.components.AppTopBarConfiguration
 import com.example.androidai.ui.components.AppIconButtonColor
 import com.example.androidai.ui.components.AppMainShield
 import com.example.androidai.ui.components.AppMainShieldState
@@ -73,30 +73,32 @@ internal fun HomeHeader(
 ) {
     val foreground = MaterialTheme.colorScheme.onPrimary
     Column {
-        Row(
-            modifier = Modifier.fillMaxWidth().height(64.dp).padding(start = 16.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Image(
-                painter = painterResource(R.drawable.drweb_logo),
-                contentDescription = "Dr.Web",
-                modifier = Modifier.size(96.1271.dp, 16.4614.dp),
-                colorFilter = ColorFilter.tint(foreground),
-            )
-            Spacer(Modifier.weight(1f))
-            AppIconButton(
-                label = "Профиль",
-                onClick = onProfile,
-                color = AppIconButtonColor.White,
-                icon = { AppIcon(AppIconName.AccountCircle, contentDescription = null) },
-            )
-            AppIconButton(
-                label = "Уведомления",
-                onClick = onNotifications,
-                color = AppIconButtonColor.White,
-                icon = { AppIcon(AppIconName.Notifications, contentDescription = null) },
-            )
-        }
+        AppTopBar(
+            configuration = AppTopBarConfiguration.Logo,
+            windowInsets = WindowInsets(0),
+            branding = {
+                Image(
+                    painter = painterResource(R.drawable.drweb_logo),
+                    contentDescription = "Dr.Web",
+                    modifier = Modifier.size(96.1271.dp, 16.4614.dp),
+                    colorFilter = ColorFilter.tint(foreground),
+                )
+            },
+            actions = {
+                AppIconButton(
+                    label = "Профиль",
+                    onClick = onProfile,
+                    color = AppIconButtonColor.White,
+                    icon = { AppIcon(AppIconName.AccountCircle, contentDescription = null) },
+                )
+                AppIconButton(
+                    label = "Уведомления",
+                    onClick = onNotifications,
+                    color = AppIconButtonColor.White,
+                    icon = { AppIcon(AppIconName.Notifications, contentDescription = null) },
+                )
+            },
+        )
         Box(Modifier.fillMaxWidth().heightIn(min = 246.dp)) {
             // Artwork does not determine the header's height; large text can expand it.
             Box(Modifier.matchParentSize()) {
@@ -137,13 +139,13 @@ internal fun HomeStories(onStory: (HomeStory) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         items(homeStories, key = { it.id }) { story ->
-            Surface(
+            AppCard(
                 onClick = { onStory(story) },
                 modifier = Modifier.width(cardSize).heightIn(min = cardSize),
                 shape = RoundedCornerShape(16.dp),
                 border = BorderStroke(2.dp, Color.White),
             ) {
-                Box {
+                Box(Modifier.fillMaxWidth().heightIn(min = cardSize)) {
                     Image(
                         painter = painterResource(story.image),
                         contentDescription = null,

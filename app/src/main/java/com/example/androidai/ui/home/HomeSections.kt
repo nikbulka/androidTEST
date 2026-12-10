@@ -2,6 +2,8 @@ package com.example.androidai.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,13 +14,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.androidai.ui.components.AppCard
 import com.example.androidai.ui.components.AppCardHeader
+import com.example.androidai.ui.components.AppCardIconContent
+import com.example.androidai.ui.components.AppButton
+import com.example.androidai.ui.components.AppButtonStyle
 import com.example.androidai.ui.components.AppChartSegment
 import com.example.androidai.ui.components.AppIconButton
 import com.example.androidai.ui.components.AppIconButtonColor
@@ -28,7 +32,6 @@ import com.example.androidai.ui.components.AppButtonSize
 import com.example.androidai.ui.components.AppListItem
 import com.example.androidai.ui.components.AppListItemType
 import com.example.androidai.ui.components.AppStatisticsChart
-import com.example.androidai.ui.components.AppTextButton
 import com.example.androidai.ui.components.icons.AppIcon
 import com.example.androidai.ui.components.icons.AppIconName
 import com.example.androidai.ui.theme.AppTheme
@@ -44,7 +47,7 @@ internal fun QuickActionsCard(onAction: (String) -> Unit, modifier: Modifier = M
     AppCard(modifier = modifier, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         AppCardHeader(
             title = "Быстрые действия",
-            action = { AppTextButton("Добавить", onClick = { onAction("Добавить действие") }) },
+            action = { AppButton("Добавить", onClick = { onAction("Добавить действие") }, style = AppButtonStyle.Text, size = AppButtonSize.Small) },
         )
         LazyRow(
             modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
@@ -53,14 +56,19 @@ internal fun QuickActionsCard(onAction: (String) -> Unit, modifier: Modifier = M
         ) {
             items(quickActions, key = { it.first }) { (title, icon) ->
                 AppCard(
-                    modifier = Modifier.widthIn(max = 256.dp),
+                    modifier = Modifier.widthIn(max = 256.dp).width(IntrinsicSize.Max),
                     onClick = { onAction(title) },
-                    contentPadding = PaddingValues(12.dp),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                        AppIcon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
-                        Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    AppCardIconContent(
+                        title = title,
+                        supportingText = null,
+                        contentPadding = PaddingValues(12.dp),
+                        iconRowHeight = 24.dp,
+                        textSpacing = 24.dp,
+                        titleStyle = MaterialTheme.typography.bodyMedium,
+                        titleColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        icon = { AppIcon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurface) },
+                    )
                 }
             }
         }
@@ -111,7 +119,7 @@ internal fun StatisticsCard(onAction: (String) -> Unit, modifier: Modifier = Mod
     AppCard(modifier = modifier, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         AppCardHeader(
             title = "Статистика",
-            action = { AppTextButton("Добавить", onClick = { onAction("Добавить статистику") }) },
+            action = { AppButton("Добавить", onClick = { onAction("Добавить статистику") }, style = AppButtonStyle.Text, size = AppButtonSize.Small) },
         )
         AppStatisticsChart(
             title = "СОБЫТИЯ КОМПОНЕНТОВ",
@@ -137,7 +145,7 @@ internal fun EventsCard(onAction: (String) -> Unit, modifier: Modifier = Modifie
     AppCard(modifier = modifier, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         AppCardHeader(
             title = "Журнал событий",
-            action = { AppTextButton("Все записи", onClick = { onAction("Все записи журнала") }) },
+            action = { AppButton("Все записи", onClick = { onAction("Все записи журнала") }, style = AppButtonStyle.Text, size = AppButtonSize.Small) },
         )
         Column(Modifier.padding(top = 16.dp, bottom = 12.dp)) {
             eventExamples.forEach { event ->

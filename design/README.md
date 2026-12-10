@@ -70,11 +70,17 @@ Android-копии VectorDrawable — в app/src/main/res/drawable, перечи
 Оригинальный SVG галочки Filter сохранён в `design/assets/chip_selected_check.svg`;
 VectorDrawable сохраняет его геометрию.
 
-Созданы AppCard (Filled, Outlined, Elevated) и AppCardHeader. Background связан
-с AppCard через Code Connect; новые варианты заголовков содержимого требуют
-публикации изменений библиотеки Figma. Превью проверяют Light/Dark и крупный текст.
-Тени и состояния взаимодействия используют Material 3; локальный белый фон больших
-Filled-карточек передаётся явно через containerColor.
+Cards (60153:5722), Background (60283:33887) и Slot building blocks
+(57314:35846) связаны с AppCard, AppCardMediaContent, AppCardIconContent и
+AppCardHeader. Всего проверены 34 опубликованных примера: 2 ориентации, 8 блоков
+содержимого, 3 фона, 18 состояний и 3 Generic avatar. Выбранность задаётся явно,
+остальные взаимодействия — нативный Material 3 / переданный interactionSource.
+Исходные SVG аватаров находятся в assets/cards; tools/import_card_assets.py
+сохраняет геометрию в VectorDrawable, а цвета разрешаются из темы Compose.
+Заполнитель медиа совпадает с исходным assets/app_bar/placeholder.png.
+Instructional slot заменяется содержимым приложения, без фиолетовой заглушки.
+Полная таблица покрытия экранов и оговорённые Compose-примитивы — в README.
+Локальный белый фон больших Filled-карточек передаётся через containerColor.
 
 Создан AppListItem на актуальном Material 3 ListItem: 1/2/3 строки, описание,
 дата, слоты, divider и disabled. Превью журнала проверены в Light/Dark и с крупным

@@ -31,8 +31,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,13 +44,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.androidai.ui.components.AppBottomNavigation
 import com.example.androidai.ui.components.AppBottomNavigationItem
 import com.example.androidai.ui.components.AppChip
 import com.example.androidai.ui.components.AppMainShieldState
 import com.example.androidai.ui.components.AppTextButton
+import com.example.androidai.ui.components.AppTopBar
+import com.example.androidai.ui.components.AppTopBarConfiguration
+import com.example.androidai.ui.components.AppTopBarText
 import com.example.androidai.ui.components.icons.AppIcon
 import com.example.androidai.ui.components.icons.AppIconName
 import kotlinx.coroutines.launch
@@ -103,14 +103,9 @@ fun TestHomeScreen(
             snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
                 if (selectedTab != 0) {
-                    TopAppBar(
-                        title = {
-                            Text(
-                                if (selectedTab == 1) "Компоненты защиты" else "Настройки",
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
-                            )
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                    AppTopBar(
+                        configuration = AppTopBarConfiguration.Title,
+                        title = { AppTopBarText(if (selectedTab == 1) "Компоненты защиты" else "Настройки") },
                     )
                 }
             },

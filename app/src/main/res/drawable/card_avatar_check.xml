@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original card SVG geometry; Compose supplies semantic colours at runtime. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="40dp" android:height="40dp" android:viewportWidth="40" android:viewportHeight="40">
+  <path android:pathData="M20 40C31.0457 40 40 31.0457 40 20C40 8.9543 31.0457 0 20 0C8.9543 0 0 8.9543 0 20C0 31.0457 8.9543 40 20 40Z" android:fillColor="#DEF5C7" android:fillType="evenOdd" />
+  <path android:pathData="M17.0782 24.3105L12.872 20.1042L11.4396 21.5265L17.0782 27.1651L29.1824 15.0608L27.7602 13.6386L17.0782 24.3105Z" android:fillColor="#486629" android:fillType="nonZero" />
+</vector>

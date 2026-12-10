@@ -10,5 +10,5 @@ export default {
     'import com.example.androidai.ui.components.icons.AppIconName',
   ],
   id: 'android-ai-icon-more',
-  metadata: { nestable: true },
+  metadata: { nestable: true, props: { actionLabel: 'Дополнительные действия' } },
 }

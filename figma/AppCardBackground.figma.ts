@@ -37,6 +37,7 @@ export default {
   example: figma.code`
 AppCard(
     style = ${style},
+    onClick = { /* Open card or update selection */ },
     ${selected ? figma.code`selected = true,` : ''}
 ) {
     // Card content

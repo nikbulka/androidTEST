@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,8 @@ fun AppCard(
     containerColor: Color = Color.Unspecified,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     interactionSource: MutableInteractionSource? = null,
+    shape: Shape = AppTheme.shapes.card,
+    border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = AppCardDefaults.colors(style, containerColor)
@@ -50,8 +53,9 @@ fun AppCard(
         AppCardStyle.Outlined -> CardDefaults.outlinedCardElevation()
         AppCardStyle.Elevated -> CardDefaults.elevatedCardElevation()
     }
-    val border = when {
+    val cardBorder = when {
         selected == true -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        border != null -> border
         style == AppCardStyle.Outlined -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         else -> null
     }
@@ -64,10 +68,10 @@ fun AppCard(
     if (onClick == null) {
         Card(
             modifier = cardModifier,
-            shape = AppTheme.shapes.card,
+            shape = shape,
             colors = colors,
             elevation = elevation,
-            border = border,
+            border = cardBorder,
             content = paddedContent,
         )
     } else {
@@ -75,10 +79,10 @@ fun AppCard(
             onClick = onClick,
             modifier = cardModifier,
             enabled = enabled,
-            shape = AppTheme.shapes.card,
+            shape = shape,
             colors = colors,
             elevation = elevation,
-            border = border,
+            border = cardBorder,
             interactionSource = interactionSource,
             content = paddedContent,
         )

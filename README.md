@@ -13,7 +13,7 @@ Android-проект с компонентами Jetpack Compose и темой �
 - `AppButton` / `AppTextButton` / `AppIconButton`: стили Material 3, пять размеров, слоты иконок и доступные подписи.
 - `AppBottomNavigation` / `AppBottomNavigationItem`: вкладки Material 3, выбор, подписи, disabled и системные отступы.
 - `AppListItem`: варианты 1/2/3 строки, иконки, описание, дата, разделитель и native click/disabled.
-- `AppCard`: Filled, Outlined, Elevated; `AppCardHeader` со слотами и превью Light/Dark/крупного текста.
+- `AppCard`, `AppCardMediaContent`, `AppCardIconContent`, `AppCardHeader`: 3 стиля, 18 состояний, слоты и превью обеих тем/крупного текста.
 - `AppChip`: Assistive, Filter и Input, выбранные и отключённые состояния,
   слоты leading/trailing icons, стандартные взаимодействия Material 3.
 - Светлая и тёмная темы: по 239 семантических цветов, 9 текстовых стилей.
@@ -153,10 +153,57 @@ AppCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
 В интерактивном режиме можно проверить выбор карточки и независимые действия.
 Большие изображения, истории и графики не входят в базовый контейнер.
 
-Figma Background → AppCard: `figma/AppCardBackground.figma.ts` отображает все три
-Style и выбранное состояние вложенного фона. Содержимое карточки задаёт вызывающий
-код. Заголовки Head & Button / Head&Subhead требуют публикации новых вариантов
-содержимого в Figma перед добавлением собственных связей Code Connect.
+Связаны Cards (60153:5722), Background (60283:33887) и оба набора содержимого
+из Slot building blocks (57314:35846). Опубликованы и проверены компиляцией
+34 примера: 2 ориентации карточки, 8 вариантов содержимого, 3 фона, 18 состояний
+и 3 варианта аватара. Вложенные кнопки, иконки и Switch разрешаются динамически.
+
+AppCardMediaContent собирает вертикальные медиа/текст/действия или горизонтальный
+ряд с изображением 80 dp. AppCardIconContent задаёт вертикальную плитку либо
+горизонтальный ряд с независимым переключателем. AppCardHeader соответствует
+Head & Button / Head&Subhead: заголовок 20 sp/26 sp Medium, supportingIcon по
+умолчанию получает primary. AppCardAvatar использует исходные SVG 40 dp;
+генератор сохраняет пути, а Compose применяет primaryContainer/onPrimaryContainer
+к двум цветовым ролям. Проверить ресурсы: python3 tools/import_card_assets.py --check.
+
+Selected управляется вызывающим кодом; Hovered, Focused и Pressed возникают
+при нативном взаимодействии. Dragged можно передать через interactionSource
+из обработчика перетаскивания. Тени Android остаются нативными. Превью состояний
+находятся в AppCardContentPreview.kt; для переходов включить Interactive mode.
+Превью содержимого проверяют обе темы и fontScale 2; действия внутри карточки
+не меняют её выбранность.
+
+AppCardSlot принимает произвольный content. Фиолетовый instructional placeholder
+в Figma служит указанием заменить слот; он не переносится в пользовательский UI.
+Если слот заменён связанным компонентом, шаблон разрешает его через executeTemplate().
+Неиспользуемые legacy-свойства Show Icon/Header/Subhead/Button в вертикальном
+наборе и Show Icon в горизонтальном наборе не имеют bindings к слоям; шаблоны
+это явно отмечают и не выдумывают соответствующие параметры Compose.
+
+## Проверка использования Code Connect в приложении
+
+| Область | Компоненты из опубликованных связей |
+|---|---|
+| Шапки всех трёх вкладок | AppTopBar, AppTopBarText, AppIconButton |
+| Секции, истории, быстрые действия | AppCard, AppCardHeader, AppCardIconContent |
+| Плитки защиты | AppCard + AppCardIconContent + AppSwitch |
+| Параметры и журнал | AppListItem + AppSwitch / AppIcon |
+| Действия и легенда | AppButton / AppTextButton, AppIconButton, AppChip |
+| Нижняя навигация | AppBottomNavigation, AppBottomNavigationItem |
+| Статус защиты | AppMainShield |
+| Графика | 64 связанных AppIcon, исходные изображения историй и логотип |
+
+В ui/home устранены отдельные реализации панелей, поверхностей историй и
+содержимого плиток. Оформление историй передаётся параметрами shape/border;
+быстрые действия сохраняют ширину по содержимому. Код экранов компонует библиотеку,
+хранит состояние и обрабатывает действия; Code Connect предоставляет примеры
+использования и не является runtime-зависимостью приложения.
+
+Стандартные Scaffold, LazyColumn/Row, Text, Image, отступы и состояния остаются
+Compose-примитивами. Служебные AlertDialog, RadioButton и Snackbar тестового
+режима используют Material 3: для этих дополнительных диалогов в переданных
+макетах нет отдельных спецификаций/связей. Кольцо по прежнему решению остаётся
+AppDonutChart / AppStatisticsChart без Code Connect.
 
 Проверить или опубликовать только карточку:
 
