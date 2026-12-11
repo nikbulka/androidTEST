@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,6 +53,12 @@ fun AppListItem(
     showDivider: Boolean = false,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     interactionSource: MutableInteractionSource? = null,
+    supportingMaxLines: Int = if (type == AppListItemType.TwoLine) 1 else Int.MAX_VALUE,
+    overlineStyle: TextStyle = MaterialTheme.typography.labelSmall,
+    contentPadding: PaddingValues = PaddingValues(
+        horizontal = 16.dp,
+        vertical = if (type == AppListItemType.ThreeLine) 12.dp else 8.dp,
+    ),
 ) {
     val scheme = MaterialTheme.colorScheme
     val minimumHeight = when (type) {
@@ -68,7 +75,7 @@ fun AppListItem(
                 text = supportingText,
                 style = MaterialTheme.typography.bodyMedium,
                 minLines = if (type == AppListItemType.ThreeLine) 2 else 1,
-                maxLines = if (type == AppListItemType.TwoLine) 1 else Int.MAX_VALUE,
+                maxLines = supportingMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -86,7 +93,7 @@ fun AppListItem(
         { Box(Modifier.padding(end = 4.dp)) { slot() } }
     }
     val overlineContent: (@Composable () -> Unit)? = overline?.let { text ->
-        { Text(text, style = MaterialTheme.typography.labelSmall) }
+        { Text(text, style = overlineStyle) }
     }
     val endContent: (@Composable () -> Unit)? = trailingContent ?: trailingText?.takeIf { stackedDate == null }?.let { text ->
         {
@@ -105,10 +112,6 @@ fun AppListItem(
         Text(headline, style = MaterialTheme.typography.bodyLarge)
     }
     val alignment = if (type == AppListItemType.ThreeLine) Alignment.Top else Alignment.CenterVertically
-    val padding = PaddingValues(
-        horizontal = 16.dp,
-        vertical = if (type == AppListItemType.ThreeLine) 12.dp else 8.dp,
-    )
     val shapes = ListItemDefaults.shapes(
         shape = RectangleShape,
         selectedShape = RectangleShape,
@@ -138,7 +141,7 @@ fun AppListItem(
                 verticalAlignment = alignment,
                 shapes = shapes,
                 colors = colors,
-                contentPadding = padding,
+                contentPadding = contentPadding,
                 content = headlineContent,
             )
         } else {
@@ -153,7 +156,7 @@ fun AppListItem(
                 verticalAlignment = alignment,
                 shapes = shapes,
                 colors = colors,
-                contentPadding = padding,
+                contentPadding = contentPadding,
                 interactionSource = interactionSource,
                 content = headlineContent,
             )

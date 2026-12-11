@@ -45,6 +45,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.androidai.ui.components.AppBottomNavigation
@@ -119,6 +123,19 @@ fun TestHomeScreen(
         }
     }
     var dialogTitle by rememberSaveable { mutableStateOf<String?>(null) }
+    var detailPage by rememberSaveable { mutableStateOf<HomeDetailPage?>(null) }
+    val uriHandler = LocalUriHandler.current
+    val openStory: () -> Unit = {
+        try {
+            uriHandler.openUri("https://drweb.com")
+        } catch (_: IllegalArgumentException) {
+            dialogTitle = "Не удалось открыть drweb.com"
+        }
+    }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+        isBackEnabled = detailPage != null,
+    ) { detailPage = null }
     var choiceTitle by rememberSaveable { mutableStateOf<String?>(null) }
     var connection by rememberSaveable { mutableStateOf("Wi-Fi и мобильная сеть") }
     var updates by rememberSaveable { mutableStateOf("Wi-Fi и мобильная сеть") }
@@ -128,80 +145,100 @@ fun TestHomeScreen(
     val pages = rememberSaveableStateHolder()
     val tabs = listOf("Главная" to AppIconName.Home, "Защита" to AppIconName.Security, "Настройки" to AppIconName.Settings)
     val action: (String) -> Unit = { title ->
-        if (title in listOf("Тема", "Тип подключения", "Обновление вирусных баз", "Вид панели уведомлений")) {
-            choiceTitle = title
-        } else {
-            dialogTitle = title
+        when (title) {
+            "Уведомления" -> detailPage = HomeDetailPage.Notifications
+            "Быстрое сканирование" -> detailPage = HomeDetailPage.QuickScan
+            "Тема", "Тип подключения", "Обновление вирусных баз", "Вид панели уведомлений" -> choiceTitle = title
+            else -> dialogTitle = title
         }
     }
 
     Box(modifier.fillMaxSize()) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-            topBar = {
-                if (selectedTab != 0) {
-                    AppTopBar(
-                        configuration = AppTopBarConfiguration.Title,
-                        title = { AppTopBarText(if (selectedTab == 1) "Компоненты защиты" else "Настройки") },
+        val page = detailPage
+        if (page != null) {
+            pages.SaveableStateProvider(page.name) {
+                when (page) {
+                    HomeDetailPage.Notifications -> NotificationsScreen(
+                        onBack = { detailPage = null },
+                        onDetails = { dialogTitle = "Вирусные базы устарели" },
+                        onMore = { dialogTitle = "Действия с уведомлениями" },
+                        modifier = Modifier.fillMaxSize(),
                     )
-                }
-            },
-            bottomBar = {
-                AppBottomNavigation {
-                    tabs.forEachIndexed { index, (label, icon) ->
-                        AppBottomNavigationItem(
-                            label = label,
-                            selected = selectedTab == index,
-                            onClick = { selectedTab = index },
-                            icon = { AppIcon(icon, contentDescription = null) },
-                        )
-                    }
-                }
-            },
-        ) { innerPadding ->
-            pages.SaveableStateProvider(selectedTab) {
-                when (selectedTab) {
-                    0 -> HomeContent(
-                        state = effectiveProtectionState,
-                        darkTheme = darkTheme,
-                        padding = innerPadding,
-                        updated = updated,
-                        basesState = basesState,
-                        updateProgress = basesProgress,
-                        onAction = action,
-                        onProtection = { selectedTab = 1 },
-                        onRefresh = refreshBases,
-                        onStop = stopBases,
-                    )
-                    1 -> SecurityComponentsScreen(
-                        flags = securityFlags,
-                        onToggle = { index, value ->
-                            securityFlags = securityFlags.copyOf().also { it[index] = value }
-                        },
-                        onAction = action,
-                        padding = innerPadding,
-                    )
-                    2 -> SettingsScreen(
-                        theme = themeLabel,
-                        connection = connection,
-                        updates = updates,
-                        flags = settingsFlags,
-                        onToggle = { index, value ->
-                            settingsFlags = settingsFlags.copyOf().also { it[index] = value }
-                        },
-                        onAction = action,
-                        padding = innerPadding,
+                    HomeDetailPage.QuickScan -> QuickScanScreen(
+                        onBack = { detailPage = null },
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
             }
-        }
-        if (selectedTab == 0) {
-            Box(
-                Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
-                    .background(protectionTopColor(effectiveProtectionState, darkTheme)),
-            )
+        } else {
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                topBar = {
+                    if (selectedTab != 0) {
+                        AppTopBar(
+                            configuration = AppTopBarConfiguration.Title,
+                            title = { AppTopBarText(if (selectedTab == 1) "Компоненты защиты" else "Настройки") },
+                        )
+                    }
+                },
+                bottomBar = {
+                    AppBottomNavigation {
+                        tabs.forEachIndexed { index, (label, icon) ->
+                            AppBottomNavigationItem(
+                                label = label,
+                                selected = selectedTab == index,
+                                onClick = { selectedTab = index },
+                                icon = { AppIcon(icon, contentDescription = null) },
+                            )
+                        }
+                    }
+                },
+            ) { innerPadding ->
+                pages.SaveableStateProvider(selectedTab) {
+                    when (selectedTab) {
+                        0 -> HomeContent(
+                            state = effectiveProtectionState,
+                            darkTheme = darkTheme,
+                            padding = innerPadding,
+                            updated = updated,
+                            basesState = basesState,
+                            updateProgress = basesProgress,
+                            onAction = action,
+                            onStory = openStory,
+                            onProtection = { selectedTab = 1 },
+                            onRefresh = refreshBases,
+                            onStop = stopBases,
+                        )
+                        1 -> SecurityComponentsScreen(
+                            flags = securityFlags,
+                            onToggle = { index, value ->
+                                securityFlags = securityFlags.copyOf().also { it[index] = value }
+                            },
+                            onAction = action,
+                            padding = innerPadding,
+                        )
+                        2 -> SettingsScreen(
+                            theme = themeLabel,
+                            connection = connection,
+                            updates = updates,
+                            flags = settingsFlags,
+                            onToggle = { index, value ->
+                                settingsFlags = settingsFlags.copyOf().also { it[index] = value }
+                            },
+                            onAction = action,
+                            padding = innerPadding,
+                        )
+                    }
+                }
+            }
+            if (selectedTab == 0) {
+                Box(
+                    Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
+                        .background(protectionTopColor(effectiveProtectionState, darkTheme)),
+                )
+            }
         }
     }
 
@@ -211,7 +248,13 @@ fun TestHomeScreen(
             title = { Text(title) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Тестовый режим: реальные операции защиты, отправка данных и покупки не выполняются.")
+                    Text(
+                        when (title) {
+                            "Вирусные базы устарели" -> "Вернитесь на главный экран и обновите вирусные базы в соответствующей секции."
+                            "Не удалось открыть drweb.com" -> "Для открытия https://drweb.com установите браузер."
+                            else -> "Тестовый режим: реальные операции защиты, отправка данных и покупки не выполняются."
+                        },
+                    )
                     if (title == "О приложении") {
                         Text("Состояние главного экрана", style = MaterialTheme.typography.titleSmall)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -286,6 +329,7 @@ private fun HomeContent(
     basesState: VirusBasesState,
     updateProgress: Float,
     onAction: (String) -> Unit,
+    onStory: () -> Unit,
     onProtection: () -> Unit,
     onRefresh: () -> Unit,
     onStop: () -> Unit,
@@ -304,7 +348,7 @@ private fun HomeContent(
                     onNotifications = { onAction("Уведомления") },
                     onProtection = onProtection,
                 )
-                HomeStories { (_, title) -> onAction(title) }
+                HomeStories { onStory() }
                 Spacer(Modifier.height(16.dp))
                 QuickActionsCard(onAction, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
             }

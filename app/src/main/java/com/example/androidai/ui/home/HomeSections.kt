@@ -32,7 +32,7 @@ import com.example.androidai.ui.components.icons.AppIconName
 import com.example.androidai.ui.theme.AppTheme
 
 private val quickActions = listOf(
-    "Полное сканирование" to AppIconName.DocumentSearch,
+    "Быстрое сканирование" to AppIconName.DocumentSearch,
     "Карантин" to AppIconName.Sciense,
     "Исключения" to AppIconName.Checklist,
 )

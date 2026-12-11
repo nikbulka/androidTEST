@@ -1,5 +1,6 @@
 package com.example.androidai.ui.components.icons
 
+import androidx.annotation.DrawableRes
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -19,8 +20,19 @@ fun AppIcon(
     modifier: Modifier = Modifier,
     tint: Color = LocalContentColor.current,
 ) {
+    AppIcon(resourceId = icon.resourceId, contentDescription = contentDescription, modifier = modifier, tint = tint)
+}
+
+/** Original screen-specific glyph imported from Figma, with the same tint/semantics as library icons. */
+@Composable
+fun AppIcon(
+    @DrawableRes resourceId: Int,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = LocalContentColor.current,
+) {
     Icon(
-        painter = painterResource(icon.resourceId),
+        painter = painterResource(resourceId),
         contentDescription = contentDescription,
         modifier = modifier,
         tint = tint,
