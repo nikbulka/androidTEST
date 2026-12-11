@@ -43,6 +43,7 @@ import com.example.androidai.ui.components.AppTopBarConfiguration
 import com.example.androidai.ui.components.AppTopBarText
 import com.example.androidai.ui.components.icons.AppIcon
 import com.example.androidai.ui.components.icons.AppIconName
+import com.example.androidai.ui.components.icons.rotateWhileUpdating
 
 internal enum class HomeDetailPage { Notifications, QuickScan }
 
@@ -172,7 +173,7 @@ internal fun QuickScanScreen(onBack: () -> Unit, modifier: Modifier = Modifier) 
                         AppIcon(
                             resourceId = R.drawable.scan_refresh,
                             contentDescription = null,
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(40.dp).rotateWhileUpdating(),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(12.dp))

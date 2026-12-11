@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.example.androidai.ui.components.icons.AppIcon
 import com.example.androidai.ui.components.icons.AppIconName
+import com.example.androidai.ui.components.icons.rotateWhileUpdating
 import com.example.androidai.ui.theme.AppTheme
 
 /** Visual states of the UI Kit's virus_base component. */
@@ -57,10 +58,12 @@ fun AppVirusBasesCard(
             AppCardHeader(
                 title = title,
                 titleIcon = titleIcon?.let { icon -> ({
-                    CompositionLocalProvider(
-                        LocalContentColor provides if (state == AppVirusBasesState.Stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                        content = icon,
-                    )
+                    Box(Modifier.rotateWhileUpdating(active = state == AppVirusBasesState.Updating)) {
+                        CompositionLocalProvider(
+                            LocalContentColor provides if (state == AppVirusBasesState.Stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                            content = icon,
+                        )
+                    }
                 }) },
                 supportingText = if (state == AppVirusBasesState.Updating) null else supportingText,
                 supportingColor = if (state == AppVirusBasesState.Stale) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
