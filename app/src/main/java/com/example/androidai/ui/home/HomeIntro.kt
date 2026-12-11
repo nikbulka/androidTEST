@@ -32,12 +32,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.semantics.Role
 import com.example.androidai.R
 import com.example.androidai.ui.components.AppIconButton
-import com.example.androidai.ui.components.AppButton
-import com.example.androidai.ui.components.AppButtonStyle
-import com.example.androidai.ui.components.AppButtonColor
 import com.example.androidai.ui.components.AppCard
 import com.example.androidai.ui.components.AppTopBar
 import com.example.androidai.ui.components.AppTopBarConfiguration
@@ -118,11 +120,12 @@ internal fun HomeHeader(
                 modifier = Modifier
                     .widthIn(max = 271.dp)
                     .padding(start = 16.dp, top = 45.dp, bottom = 62.dp)
-                    .clickable(
-                        enabled = disabledComponents.size <= 1,
-                        role = Role.Button,
-                        onClickLabel = "Открыть компоненты защиты",
-                        onClick = onProtection,
+                    .then(
+                        if (disabledComponents.size <= 1) Modifier.clickable(
+                            role = Role.Button,
+                            onClickLabel = "Открыть компоненты защиты",
+                            onClick = onProtection,
+                        ) else Modifier,
                     ),
                 verticalArrangement = Arrangement.spacedBy(9.dp),
             ) {
@@ -132,23 +135,26 @@ internal fun HomeHeader(
                     color = foreground,
                 )
                 Text(
-                    text = when {
-                        disabledComponents.size == 1 -> "Отключен компонент: ${disabledComponents.single()}"
-                        disabledComponents.size > 1 -> "Отключены компоненты"
-                        state == AppMainShieldState.Ok -> "Угроз не обнаружено"
-                        else -> "Подробнее"
+                    text = buildAnnotatedString {
+                        when {
+                            disabledComponents.size == 1 -> append("Отключен компонент: ${disabledComponents.single()}")
+                            disabledComponents.size > 1 -> {
+                                append("Отключены компоненты, ")
+                                withLink(
+                                    LinkAnnotation.Clickable(
+                                        tag = "security-components",
+                                        styles = TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.primary)),
+                                        linkInteractionListener = { onProtection() },
+                                    ),
+                                ) { append("Подробнее") }
+                            }
+                            state == AppMainShieldState.Ok -> append("Угроз не обнаружено")
+                            else -> append("Подробнее")
+                        }
                     },
                     style = AppTheme.typography.titleLarge,
                     color = foreground,
                 )
-                if (disabledComponents.size > 1) {
-                    AppButton(
-                        label = "Компоненты защиты",
-                        onClick = onProtection,
-                        style = AppButtonStyle.Text,
-                        color = AppButtonColor.White,
-                    )
-                }
             }
         }
     }
