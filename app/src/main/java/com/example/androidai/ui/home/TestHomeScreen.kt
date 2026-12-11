@@ -86,7 +86,11 @@ fun TestHomeScreen(
     var basesState by rememberSaveable { mutableStateOf(VirusBasesState.Current) }
     var basesDeadline by rememberSaveable { mutableLongStateOf(0L) }
     var basesProgress by remember { mutableFloatStateOf(0f) }
-    val effectiveProtectionState = if (basesState.showsError) AppMainShieldState.Error else protectionState
+    var securityFlags by rememberSaveable { mutableStateOf(BooleanArray(securityComponentTitles.size) { true }) }
+    val disabledComponents = securityComponentTitles.filterIndexed { index, _ -> !securityFlags[index] }
+    val effectiveProtectionState = if (basesState.showsError || disabledComponents.isNotEmpty()) {
+        AppMainShieldState.Error
+    } else protectionState
 
     // The deadline survives tab changes and Activity/process restoration. Coroutine
     // cancellation follows composition; no timer or detached job outlives the screen.
@@ -140,7 +144,6 @@ fun TestHomeScreen(
     var connection by rememberSaveable { mutableStateOf("Wi-Fi и мобильная сеть") }
     var updates by rememberSaveable { mutableStateOf("Wi-Fi и мобильная сеть") }
     var notificationStyle by rememberSaveable { mutableStateOf("Системная") }
-    var securityFlags by rememberSaveable { mutableStateOf(booleanArrayOf(true, false, true, true, true, true)) }
     var settingsFlags by rememberSaveable { mutableStateOf(booleanArrayOf(true, true, false, false)) }
     val pages = rememberSaveableStateHolder()
     val tabs = listOf("Главная" to AppIconName.Home, "Защита" to AppIconName.Security, "Настройки" to AppIconName.Settings)
@@ -200,6 +203,7 @@ fun TestHomeScreen(
                     when (selectedTab) {
                         0 -> HomeContent(
                             state = effectiveProtectionState,
+                            disabledComponents = disabledComponents,
                             darkTheme = darkTheme,
                             padding = innerPadding,
                             updated = updated,
@@ -323,6 +327,7 @@ fun TestHomeScreen(
 @Composable
 private fun HomeContent(
     state: AppMainShieldState,
+    disabledComponents: List<String>,
     darkTheme: Boolean,
     padding: PaddingValues,
     updated: String,
@@ -344,6 +349,7 @@ private fun HomeContent(
             Column(Modifier.fillMaxWidth().homeGradient(state, darkTheme)) {
                 HomeHeader(
                     state = state,
+                    disabledComponents = disabledComponents,
                     onProfile = { onAction("Профиль") },
                     onNotifications = { onAction("Уведомления") },
                     onProtection = onProtection,

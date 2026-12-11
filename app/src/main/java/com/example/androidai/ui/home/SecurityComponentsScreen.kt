@@ -55,6 +55,12 @@ private val toolTiles = listOf(
     SecurityTile("Антивор", "Помощь в поиске устройства в случае пропажи", AppIconName.MobileTheft, 5),
 )
 
+/** Shared flag order: status messages use the same titles as the rendered tiles. */
+internal val securityComponentTitles: List<String> = (systemTiles + toolTiles)
+    .filter { it.flag != null }
+    .sortedBy { it.flag }
+    .map { it.title }
+
 /** Figma Security components_dark; switches control test fixtures only. */
 @Composable
 internal fun SecurityComponentsScreen(

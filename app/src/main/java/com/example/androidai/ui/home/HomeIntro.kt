@@ -32,8 +32,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
 import com.example.androidai.R
 import com.example.androidai.ui.components.AppIconButton
+import com.example.androidai.ui.components.AppButton
+import com.example.androidai.ui.components.AppButtonStyle
+import com.example.androidai.ui.components.AppButtonColor
 import com.example.androidai.ui.components.AppCard
 import com.example.androidai.ui.components.AppTopBar
 import com.example.androidai.ui.components.AppTopBarConfiguration
@@ -70,6 +74,7 @@ internal fun HomeHeader(
     onProfile: () -> Unit,
     onNotifications: () -> Unit,
     onProtection: () -> Unit,
+    disabledComponents: List<String> = emptyList(),
 ) {
     val foreground = MaterialTheme.colorScheme.onPrimary
     Column {
@@ -113,7 +118,12 @@ internal fun HomeHeader(
                 modifier = Modifier
                     .widthIn(max = 271.dp)
                     .padding(start = 16.dp, top = 45.dp, bottom = 62.dp)
-                    .clickable(onClick = onProtection),
+                    .clickable(
+                        enabled = disabledComponents.size <= 1,
+                        role = Role.Button,
+                        onClickLabel = "Открыть компоненты защиты",
+                        onClick = onProtection,
+                    ),
                 verticalArrangement = Arrangement.spacedBy(9.dp),
             ) {
                 Text(
@@ -122,10 +132,23 @@ internal fun HomeHeader(
                     color = foreground,
                 )
                 Text(
-                    text = if (state == AppMainShieldState.Ok) "Угроз не обнаружено" else "Подробнее",
+                    text = when {
+                        disabledComponents.size == 1 -> "Отключен компонент: ${disabledComponents.single()}"
+                        disabledComponents.size > 1 -> "Отключены компоненты"
+                        state == AppMainShieldState.Ok -> "Угроз не обнаружено"
+                        else -> "Подробнее"
+                    },
                     style = AppTheme.typography.titleLarge,
                     color = foreground,
                 )
+                if (disabledComponents.size > 1) {
+                    AppButton(
+                        label = "Компоненты защиты",
+                        onClick = onProtection,
+                        style = AppButtonStyle.Text,
+                        color = AppButtonColor.White,
+                    )
+                }
             }
         }
     }
