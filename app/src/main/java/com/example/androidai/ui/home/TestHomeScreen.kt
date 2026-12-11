@@ -1,5 +1,7 @@
 package com.example.androidai.ui.home
 
+import android.os.SystemClock
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -28,15 +30,15 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -55,7 +57,8 @@ import com.example.androidai.ui.components.AppTopBarConfiguration
 import com.example.androidai.ui.components.AppTopBarText
 import com.example.androidai.ui.components.icons.AppIcon
 import com.example.androidai.ui.components.icons.AppIconName
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -76,6 +79,45 @@ fun TestHomeScreen(
     var protectionState by rememberSaveable { mutableStateOf(initialProtectionState) }
     var selectedTab by rememberSaveable { mutableIntStateOf(initialTab) }
     var updated by rememberSaveable { mutableStateOf("17.04.25 12:30") }
+    var basesState by rememberSaveable { mutableStateOf(VirusBasesState.Current) }
+    var basesDeadline by rememberSaveable { mutableLongStateOf(0L) }
+    var basesProgress by remember { mutableFloatStateOf(0f) }
+    val effectiveProtectionState = if (basesState.showsError) AppMainShieldState.Error else protectionState
+
+    // The deadline survives tab changes and Activity/process restoration. Coroutine
+    // cancellation follows composition; no timer or detached job outlives the screen.
+    LaunchedEffect(basesState, basesDeadline) {
+        val updatingState = basesState
+        if (updatingState.isUpdating) {
+            while (true) {
+                val remaining = basesDeadline - SystemClock.elapsedRealtime()
+                basesProgress = (1f - remaining.toFloat() / VIRUS_BASES_UPDATE_DURATION_MS).coerceIn(0f, 1f)
+                if (remaining <= 0L) break
+                delay(minOf(100L, remaining).milliseconds)
+            }
+            if (updatingState == VirusBasesState.UpdatingToStale) {
+                basesState = VirusBasesState.Stale
+            } else {
+                updated = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yy HH:mm"))
+                basesState = VirusBasesState.Current
+            }
+            basesDeadline = 0L
+        }
+    }
+    val refreshBases: () -> Unit = {
+        if (!basesState.isUpdating) {
+            basesProgress = 0f
+            basesDeadline = SystemClock.elapsedRealtime() + VIRUS_BASES_UPDATE_DURATION_MS
+            basesState = if (basesState == VirusBasesState.Stale) VirusBasesState.UpdatingToCurrent else VirusBasesState.UpdatingToStale
+        }
+    }
+    val stopBases: () -> Unit = {
+        if (basesState.isUpdating) {
+            basesState = if (basesState == VirusBasesState.UpdatingToCurrent) VirusBasesState.Stale else VirusBasesState.Current
+            basesDeadline = 0L
+            basesProgress = 0f
+        }
+    }
     var dialogTitle by rememberSaveable { mutableStateOf<String?>(null) }
     var choiceTitle by rememberSaveable { mutableStateOf<String?>(null) }
     var connection by rememberSaveable { mutableStateOf("Wi-Fi и мобильная сеть") }
@@ -83,8 +125,6 @@ fun TestHomeScreen(
     var notificationStyle by rememberSaveable { mutableStateOf("Системная") }
     var securityFlags by rememberSaveable { mutableStateOf(booleanArrayOf(true, false, true, true, true, true)) }
     var settingsFlags by rememberSaveable { mutableStateOf(booleanArrayOf(true, true, false, false)) }
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
     val pages = rememberSaveableStateHolder()
     val tabs = listOf("Главная" to AppIconName.Home, "Защита" to AppIconName.Security, "Настройки" to AppIconName.Settings)
     val action: (String) -> Unit = { title ->
@@ -100,7 +140,6 @@ fun TestHomeScreen(
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.surface,
             contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-            snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
                 if (selectedTab != 0) {
                     AppTopBar(
@@ -125,16 +164,17 @@ fun TestHomeScreen(
             pages.SaveableStateProvider(selectedTab) {
                 when (selectedTab) {
                     0 -> HomeContent(
-                        state = protectionState,
+                        state = effectiveProtectionState,
                         darkTheme = darkTheme,
                         padding = innerPadding,
                         updated = updated,
+                        basesState = basesState,
+                        updateProgress = basesProgress,
                         onAction = action,
                         onProtection = { selectedTab = 1 },
-                    ) {
-                        updated = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yy HH:mm"))
-                        scope.launch { snackbar.showSnackbar("Тестовое обновление баз завершено") }
-                    }
+                        onRefresh = refreshBases,
+                        onStop = stopBases,
+                    )
                     1 -> SecurityComponentsScreen(
                         flags = securityFlags,
                         onToggle = { index, value ->
@@ -160,7 +200,7 @@ fun TestHomeScreen(
         if (selectedTab == 0) {
             Box(
                 Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
-                    .background(protectionTopColor(protectionState, darkTheme)),
+                    .background(protectionTopColor(effectiveProtectionState, darkTheme)),
             )
         }
     }
@@ -243,9 +283,12 @@ private fun HomeContent(
     darkTheme: Boolean,
     padding: PaddingValues,
     updated: String,
+    basesState: VirusBasesState,
+    updateProgress: Float,
     onAction: (String) -> Unit,
     onProtection: () -> Unit,
     onRefresh: () -> Unit,
+    onStop: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().consumeWindowInsets(padding).testTag("home_content"),
@@ -266,7 +309,16 @@ private fun HomeContent(
                 QuickActionsCard(onAction, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
             }
         }
-        item(key = "bases") { VirusBasesRow(updated, onRefresh, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
+        item(key = "bases") {
+            VirusBasesRow(
+                updated = updated,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                state = basesState,
+                progress = updateProgress,
+                onStop = onStop,
+            )
+        }
         item(key = "statistics") { StatisticsCard(onAction, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
         item(key = "events") { EventsCard(onAction, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
         item(key = "bottom-space") { Spacer(Modifier.height(4.dp)) }
