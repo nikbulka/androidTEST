@@ -77,6 +77,19 @@ AppCardHeader поддерживает titleIcon, supportingColor и supportingC
 индикатор загрузки — нативный Material 3. Превью обеих тем и крупного текста
 находятся в VirusBasesPreview.kt. При fontScale ≥ 1.5 кнопка переносится под карточку.
 
+Опубликованный библиотечный [virus_base 60878:9331](https://www.figma.com/design/5HW8rx9QIgAseR8ayXZcN7/Android-Ui-Kit?node-id=60878-9331)
+связан с AppVirusBasesCard: ok → Current, warning → Stale, update → Updating.
+AppVirusBasesCard составлен из AppCard, AppCardHeader, AppIconButton и нативного
+Material 3 LinearProgressIndicator; дата, текст, прогресс и обработчики передаются
+снаружи. HomeSections использует этот компонент, а 15-секундный демонстрационный
+цикл остаётся в TestHomeScreen. Превью всех трёх состояний, обеих тем и крупного
+шрифта — AppVirusBasesCardPreview.kt.
+
+Шаблон figma/AppVirusBasesCard.figma.ts передаёт тексты и процент из выбранного
+варианта, вложенные иконки и кнопку получает через executeTemplate. Необязательный
+action заменяет стандартную кнопку целиком: при его использовании обработчик
+нужно подключить внутри action; иначе используются onRefresh/onStop.
+
 Остальные действия открывают тестовый диалог: реального сканирования, покупок
 и сетевых запросов нет. Состояние, дата, вкладка и прокрутки сохраняются через
 rememberSaveable и SaveableStateHolder.
